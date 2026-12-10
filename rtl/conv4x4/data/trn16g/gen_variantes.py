@@ -7,6 +7,7 @@ bits, mais o arredondamento 2^(QUANT−1), e os bits [NBITS+QUANT−1 : QUANT]. 
 - boothse: Booth radix-4 sobre o peso com linhas estreitas (17 bits: o produto parcial em XOR com o sinal, o bit de
            sinal invertido e uma constante única que absorve as extensões de sinal e o arredondamento); a soma das
            linhas fica para o Genus (árvore CSA dele).
+- boothdse: como o boothse, mas codificando o dado (o peso é o multiplicando).
 - dadda:   as mesmas linhas do boothse, reduzidas por uma árvore Dadda escrita aqui (somadores completos e meios
            somadores explícitos) até duas linhas; o somador final fica para o Genus.
 
@@ -146,6 +147,9 @@ def confere(cols, cel, finais):
         s = sum(valor(b, xr) << pos for pos, c in enumerate(cols) for b in c)
         assert (s & ((1 << PW) - 1)) >> Q == ref(f, w), ("linhas", f, w)
         assert avalia_dadda(cel, finais, xr) == ref(f, w), ("dadda", f, w)
+        xd = xrows(w, f)  # boothdse: dígitos do dado, multiplicando = peso
+        s = sum(valor(b, xd) << pos for pos, c in enumerate(cols) for b in c)
+        assert (s & ((1 << PW) - 1)) >> Q == ref(f, w), ("linhas, dado", f, w)
     return len(casos)
 
 
@@ -205,8 +209,17 @@ def bit_sv(b):
     return "1'b1"
 
 
-def modulo_boothse(nome, cols):
-    s = CAB.format(nome=nome, nb=NB, wb=WB, q=Q, r=ROUND) + LINHAS.format(nd=ND)
+def linhas_sv(codifica):
+    t = LINHAS.format(nd=ND)
+    if codifica == "dado":
+        assert NB == WB
+        t = (t.replace("{weight, 1'b0}", "{feature, 1'b0}").replace("$signed(feature)", "$signed(weight)")
+              .replace("sobre o peso", "sobre o dado").replace("M_i = 0, F ou 2F", "M_i = 0, W ou 2W"))
+    return t
+
+
+def modulo_boothse(nome, cols, codifica="peso"):
+    s = CAB.format(nome=nome, nb=NB, wb=WB, q=Q, r=ROUND) + linhas_sv(codifica)
     # cada linha como vetor de PW bits: bits do x_i, ~sinal, e numa linha à parte os neg e a constante
     vet = []
     for i in range(ND):
@@ -325,6 +338,8 @@ def main():
                    modulo_boothd("MultipBooth4Feature")),
               topo("boothse", "MultipBooth4WeightSE", "Booth radix-4 sobre o peso com linhas estreitas",
                    modulo_boothse("MultipBooth4WeightSE", cols)),
+              topo("boothdse", "MultipBooth4FeatureSE", "Booth radix-4 sobre o dado com linhas estreitas",
+                   modulo_boothse("MultipBooth4FeatureSE", cols, "dado")),
               topo("dadda", "MultipBooth4WeightDadda", "Booth radix-4 sobre o peso, linhas estreitas e árvore Dadda",
                    modulo_dadda("MultipBooth4WeightDadda", cel, finais))):
         print(f.relative_to(RAIZ))
