@@ -1,13 +1,14 @@
 #!/bin/bash
-# Cria as configs de síntese das variantes de glitch do trn16 (invreg, booth) a partir da config do trn16
+# Cria as configs de síntese das variantes de glitch do trn16 (padrão: invreg, booth; ou as dadas como argumentos) a partir da config do trn16
 # subexpression com a carga real l10c1: copia só os arquivos de entrada (scripts, listas, run.sh), troca o RTL do topo
-# e escreve WORKLOAD.md. Uso (da raiz do repositório): bash rtl/conv4x4/data/trn16g/gera_configs.sh
+# e escreve WORKLOAD.md. Uso (da raiz do repositório): bash rtl/conv4x4/data/trn16g/gera_configs.sh [variante ...]
 set -euo pipefail
 S=rtl/conv4x4/synthesis
 BASE=conv-trn16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-subexpression-round-column
 CARGA=frac0-extra0-nbits16-cin16-cout16-l10c1
 ORIG=$S/$BASE-$CARGA
-for v in invreg booth; do
+VARS=("$@"); [ $# -eq 0 ] && VARS=(invreg booth)
+for v in "${VARS[@]}"; do
   N=$S/$BASE-$v-$CARGA
   mkdir -p "$N"/{logical,power,scripts,sim}
   for f in list-define.txt testbench-file.txt top-module.txt top-parameters.txt logical/run.sh \
