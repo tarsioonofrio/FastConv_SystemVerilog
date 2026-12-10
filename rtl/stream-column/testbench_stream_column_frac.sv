@@ -605,4 +605,17 @@ module tb_stream_column #(
            dut.r_output_read_count, dut.r_output_write_count, p_output_en, p_output_wr);
 `endif
   end
+
+  // Power-window mode: +STOP_CYCLES=N ends the simulation N clock cycles after time zero, without the golden check.
+  // The waveform then covers only the first N cycles, enough to rank architectures by power (see the hub,
+  // frentes/chaveamento-cpsat, M0). A run without the plusarg is unchanged.
+  initial begin: POWER_WINDOW_STOP_BLOCK
+    int unsigned stop_cycles;
+    if ($value$plusargs("STOP_CYCLES=%d", stop_cycles)) begin
+      repeat (stop_cycles) @(posedge clk);
+      $display("stream-column power window: stopped after %0d cycles at %0t, outputs NOT checked", stop_cycles,
+               $realtime);
+      $finish;
+    end
+  end
 endmodule
