@@ -53,3 +53,30 @@ O fluxo completo rodou na paxos para as duas variantes: simulação RTL, síntes
   quase toda em glitch (−26%). A energia por saída caiu 5,1%, sem mudar ciclos nem a função. Mas cada multiplicador
   ficou 16% maior (critério: no máximo 5%), e a área total subiu 3,0%. O ganho de energia vem com custo
   de área.
+
+## Segunda rodada: `boothd`, `boothse`, `dadda` (2026-12-10)
+
+Geradas por `gen_variantes.py`, que confere a netlist de cada multiplicador contra a fórmula de referência em 200.036
+pares antes de escrever o RTL. Configs em `flow2.list`. As três passaram na simulação RTL e na de portas, com folga de
+250 ps.
+
+| | `trn16` | `booth` | `boothd` | `boothse` | `dadda` |
+|---|---:|---:|---:|---:|---:|
+| Booth codifica | — (Genus) | peso | dado | peso | peso |
+| árvore | Genus | Genus, linhas largas | Genus, linhas largas | Genus, linhas estreitas | Dadda à mão, linhas estreitas |
+| área de um multiplicador (µm²) | 597 | 694 (+16%) | 695 (+16%) | 601 (+0,7%) | 608 (+1,8%) |
+| área total | 22.037 | +3,0% | +3,0% | −0,3% | −0,1% |
+| multiplicadores com SDF (mW) | 0,991 | 0,859 | 0,801 | 0,878 | 0,916 |
+| glitch dos multiplicadores (mW) | 0,450 | 0,333 | 0,286 | 0,375 | 0,425 |
+| energia por saída (pJ) | 125,6 | 119,2 (−5,1%) | 116,7 (−7,0%) | 120,0 (−4,4%) | 121,3 (−3,4%) |
+
+- **Codificar o dado é melhor que codificar o peso**, ao contrário da hipótese: −7,0% contra −5,1% de energia, com a
+  mesma área. O peso alterna menos (4,7 contra 5,6 trocas de bit por ciclo), mas a regra "codificar o operando menos
+  ativo" não valeu aqui.
+- **As linhas estreitas recuperam a área:** o `boothse` tem 0,7% a mais de área por multiplicador e área total 0,3%
+  menor que o `trn16`, com 4,4% menos energia. É o primeiro ponto que ganha do `trn16` nas duas métricas.
+- **A árvore Dadda à mão perde para a árvore do Genus** em glitch (0,425 contra 0,375 mW com as mesmas linhas). Sem
+  atrasos ela é a de menor potência (2,676 mW no total), mas com atrasos fica atrás. É mais um caso em que a ordem sem
+  atrasos não é a ordem real.
+- **Próximo ponto natural:** linhas estreitas com Booth sobre o dado (combinar `boothd` e `boothse`).
+
