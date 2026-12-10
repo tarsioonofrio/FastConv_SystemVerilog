@@ -27,6 +27,29 @@ Referência `trn16`, com SDF: inversa 0,383 mW (glitch 0,129), multiplicadores 0
   glitch dos multiplicadores pode cair 10 a 20% (−0,05 a −0,09 mW). Critério: a potência dos multiplicadores com SDF
   cair pelo menos 0,04 mW, com área dos multiplicadores no máximo 5% maior.
 
-## Resultado
+## Resultado (2026-12-10)
 
-(a preencher)
+O fluxo completo rodou na paxos para as duas variantes: simulação RTL, síntese com folga positiva, simulação de portas
+(as duas passaram) e potência com e sem atrasos. As tabelas saem de `compara_variantes.py` no hub
+(`frentes/chaveamento-cpsat/compara_variantes.md`).
+
+| | `trn16` | `invreg` | `booth` |
+|---|---:|---:|---:|
+| ciclos | 251.397 | 265.734 (+5,7%) | 251.397 |
+| área total (µm²) | 22.037 | 22.303 (+1,2%) | 22.689 (+3,0%) |
+| área de um multiplicador (µm²) | 597 | 597 | 694 (+16%) |
+| multiplicadores com SDF (mW) | 0,991 | 0,939 | 0,859 (−0,132) |
+| glitch dos multiplicadores (mW) | 0,450 | 0,426 | 0,333 (−26%) |
+| inversa com SDF (mW) | 0,383 | 0,355 | 0,383 |
+| glitch da inversa (mW) | 0,129 | 0,116 (−0,013) | 0,129 |
+| resto com SDF (mW) | 2,022 | 2,122 (+0,100) | 1,971 |
+| potência total com SDF (mW) | 3,596 | 3,602 | 3,414 (−5,1%) |
+| energia por saída (pJ) | 125,6 | 132,9 (+5,9%) | 119,2 (−5,1%) |
+
+- **`invreg`: a previsão falhou.** O glitch da inversa caiu só 0,013 mW (critério: 0,04). A maior parte dele nasce no
+  próprio acumulador (somador/subtrator e mux), não na soma de 3 termos da `InverseRow`. O registrador novo custou
+  0,10 mW no resto, e o ciclo a mais piorou a energia por saída em 5,9%. Um registrador na inversa não compensa.
+- **`booth`: ganho de energia confirmado, critério de área não.** A potência dos multiplicadores caiu 0,132 mW (13%),
+  quase toda em glitch (−26%). A energia por saída caiu 5,1%, sem mudar ciclos nem a função. Mas cada multiplicador
+  ficou 16% maior (critério: no máximo 5%), e a área total subiu 3,0%. É a primeira mudança de datapath deste projeto que
+  reduz a energia do conv4x4 de forma medida. O custo é área.
