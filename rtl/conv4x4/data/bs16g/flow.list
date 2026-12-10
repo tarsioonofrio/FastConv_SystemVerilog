@@ -1,0 +1,6 @@
+conv-bsn16-i60-h16-t14-o16-m07-stream14-prefetch24-rowconst7-subexpression-round-column-cset-frac0-extra0-nbits16-cin16-cout16-l10c1
+conv-bsn16-i60-h16-t14-o16-m07-stream14-prefetch24-rowconst7-subexpression-round-column-cse-frac0-extra0-nbits16-cin16-cout16-l10c1
+conv-bsc16-i60-h16-t14-o16-m07-stream14-prefetch24-rowconst7-subexpression-round-column-cset-frac0-extra0-nbits16-cin16-cout16-l10c1
+conv-bsc16-i60-h16-t14-o16-m07-stream14-prefetch24-rowconst7-subexpression-round-column-cse-frac0-extra0-nbits16-cin16-cout16-l10c1
+conv-bsh16-i60-h16-t14-o16-m07-stream14-prefetch24-rowconst7-subexpression-round-column-cset-frac0-extra0-nbits16-cin16-cout16-l10c1
+conv-bsh16-i60-h16-t14-o16-m07-stream14-prefetch24-rowconst7-subexpression-round-column-cse-frac0-extra0-nbits16-cin16-cout16-l10c1
