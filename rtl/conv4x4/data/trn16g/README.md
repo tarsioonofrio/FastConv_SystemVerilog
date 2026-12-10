@@ -51,5 +51,5 @@ O fluxo completo rodou na paxos para as duas variantes: simulação RTL, síntes
   0,10 mW no resto, e o ciclo a mais piorou a energia por saída em 5,9%. Um registrador na inversa não compensa.
 - **`booth`: ganho de energia confirmado, critério de área não.** A potência dos multiplicadores caiu 0,132 mW (13%),
   quase toda em glitch (−26%). A energia por saída caiu 5,1%, sem mudar ciclos nem a função. Mas cada multiplicador
-  ficou 16% maior (critério: no máximo 5%), e a área total subiu 3,0%. É a primeira mudança de datapath deste projeto que
-  reduz a energia do conv4x4 de forma medida. O custo é área.
+  ficou 16% maior (critério: no máximo 5%), e a área total subiu 3,0%. O ganho de energia vem com custo
+  de área.
