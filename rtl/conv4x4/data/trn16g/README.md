@@ -80,3 +80,18 @@ pares antes de escrever o RTL. Configs em `flow2.list`. As três passaram na sim
   atrasos não é a ordem real.
 - **Próximo ponto natural:** linhas estreitas com Booth sobre o dado (combinar `boothd` e `boothse`).
 
+## `boothdse` (2026-12-10)
+
+Booth sobre o dado com linhas estreitas (`gen_variantes.py`; a conferência bit a bit agora cobre também os papéis
+trocados). Simulação de portas aprovada, folga de 250 ps.
+
+| | `trn16` | `boothd` | `boothse` | `boothdse` |
+|---|---:|---:|---:|---:|
+| área de um multiplicador (µm²) | 597 | 695 (+16%) | 601 (+0,7%) | 601 (+0,7%) |
+| área total | 22.037 | +3,0% | −0,3% | −0,3% |
+| energia por saída (pJ) | 125,6 | 116,7 (−7,0%) | 120,0 (−4,4%) | 117,6 (−6,4%) |
+
+As duas ideias se somam: o `boothdse` fica com quase todo o ganho do `boothd` (−6,4% contra −7,0%) e a área do
+`boothse`. É o melhor ponto em energia e área juntas. A área sai igual à do `boothse`, o que é coerente com a estrutura
+simétrica: dado e peso têm 16 bits, e só troca qual operando passa pela codificação.
+
