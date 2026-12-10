@@ -54,5 +54,5 @@ e `subexpression.md`. Subexpression, carga real:
 −0,21 mW). A inversa subiu 0,109 mW e anulou o ganho: a energia por saída ficou igual. O V·U ordenou bem RTLs com
 diferenças de até 12%, mas não extrapola para uma reescrita feita para minimizá-lo. Dois indicadores calculados depois
 não explicam a alta da inversa: as trocas de bit dos produtos caem (8,04 → 7,38) e as das somas parciais da inversa
-ficam iguais (3,03 → 3,05). A causa está em aberto. Sinais e ordem dos termos não são um ganho de energia com este
+ficam iguais (3,03 → 3,05). A causa está em aberto. **Atualização (2026-12-10):** a causa foi identificada no hub, em `frentes/chaveamento-cpsat/README.md` (passo 2). Simulando a mesma netlist sem atrasos, a alta da inversa cai de +0,109 para +0,034 mW. Esse terço vem da estrutura: os sinais escolhidos deixam os 4 grupos de saída com somador/subtrator, e no `trn16` um deles só soma. Os outros dois terços são glitch. Sem atrasos, o `tro16` gasta 2,9% menos que o `trn16`. Sinais e ordem dos termos não são um ganho de energia com este
 controle.
