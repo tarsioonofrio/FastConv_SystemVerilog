@@ -114,3 +114,22 @@ mesmas transformadas; muda só a InverseRow, que ganhou 1 nó compartilhado):
 Dentro da faixa de empate prevista (±0,02 mW), mas no sentido contrário: a previsão era −4 µW na inversa, e a medida
 deu +10 µW. Mesmo 1 nó compartilhado aumenta o glitch que chega ao acumulador. A penalidade de 2,4 está baixa para
 esse caso. Em 6 de 6 medidas, compartilhar na InverseRow não compensou em potência.
+
+## Variante `auto2` (2026-12-11)
+
+Hub: `frentes/chaveamento-cpsat/m1/gera_auto2.sh` (`gera_cse.py <alg> <rótulo> 2 0 auto2 --mult efetivo`).
+Mudanças em relação à `auto`:
+- InverseRow original, sem compartilhar nós, pelas 6 de 6 medidas.
+- Multiplicador escolhido pelo custo efetivo, que soma ao bloco o que ele muda nos registradores do topo
+  (`m2_total.md`, `m3/regs.md` no hub).
+
+| identidade | multiplicador escolhido | RTL igual a (exceto um comentário) | melhor total medido |
+|---|---|---|---|
+| `bso16` | `boothd` | `cset-boothd` | `cset-boothd` |
+| `bsn16` | `boothd` | `cset-boothd` | `cset-boothd` |
+| `bsc16` | `boothdse` | `cset-boothdse` | `cset-boothdse` |
+| `bsh16` | `boothdse` | `cset-boothdse` | `cset-boothdse` |
+
+Sem intervenção, a ferramenta chega ao melhor ponto medido nas 4 identidades. Os pontos já foram medidos e não
+precisam de nova síntese. O acerto é dentro da amostra: deixando cada identidade de fora, a escolha acerta 3 de 4. No
+`bsn16` os dois Booth ficam a 0,45% um do outro.
