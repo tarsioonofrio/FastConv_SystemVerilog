@@ -143,3 +143,11 @@ precisam de nova síntese. O acerto é dentro da amostra: deixando cada identida
 
 A simulação RTL passa contra o modelo de referência, com 178.437 ciclos contra 235.013 (1,32 vez a vazão). Previsão de
 potência, área e energia no README do hub (M3, quarto passo). Fluxo: `flow-ovl.list`.
+
+Resultado do fluxo (2026-12-11): simulação de portas aprovada e folga positiva. Contra a `cset-boothd`:
+- ciclos: 178.437 contra 235.013 (−24%);
+- potência: 4,846 contra 3,725 mW (+30%);
+- energia por saída: 34,5 contra 34,9 pJ (−1,2%);
+- área: 28.726 contra 28.079 µm² (+2,3%).
+
+O ganho é de vazão; a energia por operação quase não muda. Análise no hub (M3, quarto passo).

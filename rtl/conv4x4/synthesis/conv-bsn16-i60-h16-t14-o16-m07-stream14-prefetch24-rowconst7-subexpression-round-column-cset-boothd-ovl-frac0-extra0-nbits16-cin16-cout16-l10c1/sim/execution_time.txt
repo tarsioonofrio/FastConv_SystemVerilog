@@ -1,0 +1,7 @@
+measurement=accepted_p_start_to_p_end
+clock_period_ns=2.000
+start_time_ns=101.000
+end_time_ns=356975.000
+job_execution_time_ns=356874.000
+job_execution_time_us=356.874000
+job_execution_cycles=178437
