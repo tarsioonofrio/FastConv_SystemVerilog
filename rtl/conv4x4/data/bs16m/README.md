@@ -56,3 +56,43 @@ Tabelas: `m2_compara.py` no hub (`frentes/chaveamento-cpsat/m2_compara.md`).
   peso (diferente nas duas, não captado no traço) e a implementação que o Genus escolhe em cada síntese.
 - Contra a versão feita à mão (`bs*16` subexpression), o melhor ponto de cada identidade fica em: `bso16` −3,6%
   (`cset-boothd`), `bsn16` −4,7% (`cset-boothd`), `bsc16` −6,1% (`cset-boothdse`), `bsh16` −4,6% (`cset-boothdse`).
+
+## Correção e explicação (2026-12-10, depois da captura dos operandos)
+
+O item acima sobre o `bso16` e o `bsn16` estava errado. As duas transformadas de entrada têm as mesmas linhas, mas em
+outra ordem e com outros sinais. A conta de 6,14 trocas media todas as saídas da transformada juntas, não a sequência
+que cada multiplicador recebe. Com os operandos captados na entrada dos multiplicadores (hub:
+`frentes/chaveamento-cpsat/m1/traco/dump_mult.sv`, `m2_operandos.md`), o dado troca 0,207 bits por ciclo por
+multiplicador no `bso16` e 0,255 no `bsn16`.
+
+A potência do multiplicador do Genus segue as trocas somadas dos dois operandos: α = 0,235 mW por troca por ciclo, com
+±2,6% nas 5 identidades (incluindo o `trn16`). O `boothdse` fica quase constante (0,103 mW). O Genus ganha quando as
+trocas somadas ficam abaixo de 0,44 por ciclo, o que só acontece no `bso16`. A escolha sai certa nas 5, com α calibrado
+nesses mesmos pontos.
+
+## A ferramenta numa chamada: variante `auto` (2026-12-10)
+
+Hub: `frentes/chaveamento-cpsat/m1/gera_auto.sh`, que chama
+`gera_cse.py <alg> <rótulo> 2 3 auto --comp 2.4 --mult auto` para cada identidade. Faz três coisas:
+- grafos do CP-SAT nas transformadas;
+- InverseRow com a penalidade de nó compartilhado, mantendo a original quando o grafo escolhido não compartilha nada;
+- multiplicador escolhido pelo traço dos operandos, entre o do Genus e o `boothdse`.
+
+Saída, sem intervenção:
+
+| identidade | multiplicador escolhido | InverseRow | RTL igual a |
+|---|---|---|---|
+| `bso16` | Genus (0,405 trocas por ciclo) | original | `cset` |
+| `bsn16` | `boothdse` | original | `cset-boothdse` |
+| `bsc16` | `boothdse` | original | `cset-boothdse` |
+| `bsh16` | `boothdse` | grafo com 1 nó compartilhado, 14 somadores | (novo) |
+
+As transformadas saíram iguais às de `mult-matrices/<alg>cse` (o script para se forem diferentes).
+
+No `bso16` a ferramenta não chega ao melhor ponto medido. A `cset-boothd` tem 0,7% menos potência total que a `cset`,
+porque o Booth baixou o resto do circuito, embora o multiplicador tenha ficado 2% mais caro. A regra do multiplicador só
+olha o bloco do multiplicador.
+
+**`bsh16-auto` (previsão, antes da síntese):** a InverseRow com 1 nó compartilhado fica 4 µW abaixo da
+`cset-boothdse` (`penal.md`). É menos do que a variação entre sínteses, então o esperado é empate: total de
+3,765 ± 0,02 mW. `flow-auto.list`.
