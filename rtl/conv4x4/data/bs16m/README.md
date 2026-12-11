@@ -97,3 +97,20 @@ olha o bloco do multiplicador.
 **`bsh16-auto` (previsão, antes da síntese):** a InverseRow com 1 nó compartilhado fica 4 µW abaixo da
 `cset-boothdse` (`penal.md`). É menos do que a variação entre sínteses, então o esperado é empate: total de
 3,765 ± 0,02 mW. `flow-auto.list`.
+
+### Resultado do `bsh16-auto` (2026-12-10)
+
+O fluxo completo passou, com simulação de portas aprovada. Comparação com a `cset-boothdse` (mesmo multiplicador e
+mesmas transformadas; muda só a InverseRow, que ganhou 1 nó compartilhado):
+
+| | `cset-boothdse` | `auto` |
+|---|---:|---:|
+| inversa com SDF (mW) | 0,5454 | 0,5553 (+0,0099) |
+| InverseRow / acumulador (mW) | 0,1231 / 0,4222 | 0,1264 / 0,4289 |
+| glitch da inversa (mW) | 0,2211 | 0,2370 |
+| total com SDF (mW) | 3,7652 | 3,7774 (+0,3%) |
+| área total / InverseRow (µm²) | 27.338 / 628 | 27.296 / 586 |
+
+Dentro da faixa de empate prevista (±0,02 mW), mas no sentido contrário: a previsão era −4 µW na inversa, e a medida
+deu +10 µW. Mesmo 1 nó compartilhado aumenta o glitch que chega ao acumulador. A penalidade de 2,4 está baixa para
+esse caso. Em 6 de 6 medidas, compartilhar na InverseRow não compensou em potência.
