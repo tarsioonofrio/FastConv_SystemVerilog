@@ -63,11 +63,12 @@ O item acima sobre o `bso16` e o `bsn16` estava errado. As duas transformadas de
 outra ordem e com outros sinais. A conta de 6,14 trocas media todas as saídas da transformada juntas, não a sequência
 que cada multiplicador recebe. Com os operandos captados na entrada dos multiplicadores (hub:
 `frentes/chaveamento-cpsat/m1/traco/dump_mult.sv`, `m2_operandos.md`), o dado troca 0,207 bits por ciclo por
-multiplicador no `bso16` e 0,255 no `bsn16`.
+multiplicador no `bso16` e 0,255 no `bsn16`. (Corrigido: 2,03 e 2,51. A primeira versão lia o ciclo do traço como
+hexadecimal, o que dividia as trocas por ciclo por cerca de 10; as conclusões não mudam.)
 
-A potência do multiplicador do Genus segue as trocas somadas dos dois operandos: α = 0,235 mW por troca por ciclo, com
+A potência do multiplicador do Genus segue as trocas somadas dos dois operandos: α = 0,0240 mW por troca por ciclo, com
 ±2,6% nas 5 identidades (incluindo o `trn16`). O `boothdse` fica quase constante (0,103 mW). O Genus ganha quando as
-trocas somadas ficam abaixo de 0,44 por ciclo, o que só acontece no `bso16`. A escolha sai certa nas 5, com α calibrado
+trocas somadas ficam abaixo de 4,31 por ciclo, o que só acontece no `bso16`. A escolha sai certa nas 5, com α calibrado
 nesses mesmos pontos.
 
 ## A ferramenta numa chamada: variante `auto` (2026-12-10)
@@ -82,7 +83,7 @@ Saída, sem intervenção:
 
 | identidade | multiplicador escolhido | InverseRow | RTL igual a |
 |---|---|---|---|
-| `bso16` | Genus (0,405 trocas por ciclo) | original | `cset` |
+| `bso16` | Genus (3,99 trocas por ciclo) | original | `cset` |
 | `bsn16` | `boothdse` | original | `cset-boothdse` |
 | `bsc16` | `boothdse` | original | `cset-boothdse` |
 | `bsh16` | `boothdse` | grafo com 1 nó compartilhado, 14 somadores | (novo) |
