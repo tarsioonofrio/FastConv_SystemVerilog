@@ -133,3 +133,13 @@ Mudanças em relação à `auto`:
 Sem intervenção, a ferramenta chega ao melhor ponto medido nas 4 identidades. Os pontos já foram medidos e não
 precisam de nova síntese. O acerto é dentro da amostra: deixando cada identidade de fora, a escolha acerta 3 de 4. No
 `bsn16` os dois Booth ficam a 0,45% um do outro.
+
+## Variante `ovl`: escrita da saída sobreposta (2026-12-11)
+
+`conv-bsn16-...-cset-boothd-ovl.sv` é gerado pelo hub (`frentes/chaveamento-cpsat/m3/gera_ovl.py`) a partir da
+`cset-boothd`, sem mexer no modelo `stream-column`. A variante:
+- acrescenta um banco sombra do acumulador (`r_output_wb`, 256 flip-flops);
+- deixa o tile seguinte transformar e multiplicar enquanto a saída escreve.
+
+A simulação RTL passa contra o modelo de referência, com 178.437 ciclos contra 235.013 (1,32 vez a vazão). Previsão de
+potência, área e energia no README do hub (M3, quarto passo). Fluxo: `flow-ovl.list`.
