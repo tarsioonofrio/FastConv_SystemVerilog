@@ -151,3 +151,19 @@ Resultado do fluxo (2026-12-11): simulação de portas aprovada e folga positiva
 - área: 28.726 contra 28.079 µm² (+2,3%).
 
 O ganho é de vazão; a energia por operação quase não muda. Análise no hub (M3, quarto passo).
+
+## Variante `s0`: sinal do índice de Hadamard 0 trocado (2026-12-11)
+
+`conv-bsn16-...-cset-boothd-s0.sv` é gerado pelo hub (`frentes/chaveamento-cpsat/m1/gera_sinal.py`). A variante nega
+a linha 0 de A (InverseRow e acumulador) e nega o produto (m, n) quando exatamente um dos índices vale 0, no
+registrador dos produtos. A função é a mesma, mas a coluna 0 de A passa a misturar sinais (4 grupos mistos, como no
+`bso16`). Serve para medir o custo de um grupo misto na inversa.
+
+A primeira versão negava o peso transformado e falhou na RTL: o arredondamento do produto não é simétrico.
+
+Resultado (fluxo `flow-s0.list`, simulação de portas aprovada, 235.013 ciclos, área +1,1%):
+- inversa: +0,045 mW;
+- topo: +0,100 mW, quase tudo dos negadores;
+- total: +0,157 mW.
+
+Análise no hub.
