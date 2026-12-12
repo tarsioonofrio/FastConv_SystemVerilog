@@ -26,3 +26,8 @@ Para conferir todos os algoritmos do repositório: `python3 scripts/confere_iden
 **Resultado das 14** (`cset-boothdse`, carga real, SDF): todas passaram na simulação de portas, com folga de 11 a 16 ps no canto lento.
 A de menor potência é a `bsv02` (3,637 mW, contra 3,742 do `bsn16` na mesma implementação). Tabelas no hub:
 `frentes/chaveamento-cpsat/blocos_avalia.md` e `blocos_extra.md`.
+
+## Segundo lote (2026-12-12): `bsv07` a `bsv09`
+
+Ordem e sinais escolhidos por recozimento com a média de três camadas (hub `camadas_recoz.py`; `camadas_variantes.py` escreve em
+`variantes.json`), gerados por `camadas/gera_rtl.sh` do hub. `flow-l2.list`: as três com `boothdse` e `boothd`, e o `bsv02` com `boothd`.
