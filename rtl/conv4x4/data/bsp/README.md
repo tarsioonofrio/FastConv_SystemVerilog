@@ -22,3 +22,7 @@ byte a byte (`confere2.log`). Versões certas, com nome novo:
 - `flow-blocos.list`: as 14 configs `cset-boothdse` (`novas/gera_blocos.sh` do hub).
 
 Para conferir todos os algoritmos do repositório: `python3 scripts/confere_identidades.py`.
+
+**Resultado das 14** (`cset-boothdse`, carga real, SDF): todas passaram na simulação de portas, com folga de 11 a 16 ps no canto lento.
+A de menor potência é a `bsv02` (3,637 mW, contra 3,742 do `bsn16` na mesma implementação). Tabelas no hub:
+`frentes/chaveamento-cpsat/blocos_avalia.md` e `blocos_extra.md`.
