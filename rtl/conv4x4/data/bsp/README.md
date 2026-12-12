@@ -9,3 +9,16 @@ que ele nunca viu: `frentes/chaveamento-cpsat/README.md`, seção "Identidades n
 - `orbitas.py`: quais identidades são equivalentes (`orbitas.md`).
 - As variantes `cset` e `cset-boothdse` vêm do hub (`m1/gera_novas.sh`, que usa `../bs16m/gen_mult.py`).
 - `flow.list`: as 13 configs `cset-boothdse`, sintetizadas por `novas/envia.sh` do hub.
+
+## Errata (2026-12-12): `bsp06`, `07`, `12`, `13`, `14` e `15` têm o `Q` errado
+
+O `from_result.py` não trocava o `Q` do molde, e essas seis não calculam a convolução (R² do golden de −11 a 0,96;
+`confere_identidades.log`). As outras sete estão certas. O gerador foi corrigido e validado refazendo o `bsh16` e o `bsn16`
+byte a byte (`confere2.log`). Versões certas, com nome novo:
+
+- `bsq<ii>`: a entrada ii do pool; `bsr16`: o `bso16` certo; `bst16`: o `bsn16` só com a ordem do `bsr16`;
+- `bsv01` a `06`: ordem e sinais de `variantes.json`, escritos por `blocos_custo.py busca` do hub (01 e 02 otimizadas, 03 a 06
+  sorteadas);
+- `flow-blocos.list`: as 14 configs `cset-boothdse` (`novas/gera_blocos.sh` do hub).
+
+Para conferir todos os algoritmos do repositório: `python3 scripts/confere_identidades.py`.

@@ -6,14 +6,23 @@ from_result.py e derive_rtl.py de lá, só para a carga cin16-cout16-l10c1 e só
 Validação do gerador: a entrada 0 é o bsh16; `--confere` gera bsp00 e compara o RTL e as matrizes com os do bsh16
 versionados, depois apaga o que gerou.
 
-Uso, na raiz do FastConv_SystemVerilog: python3 rtl/conv4x4/data/bsp/gera.py <i> [<i> ...] | --confere
+2026-12-12: até aqui o from_result.py não trocava o Q do molde, e bsp06, 07, 12, 13, 14 e 15 saíram com a convolução
+errada (R² do golden de -11 a 0,96). As versões certas chamam bsq<ii>; o bsr16 é o bso16 certo e o bst16 é o bsn16 só com
+a ordem do bso16, sem os sinais. Agora o gerador para se o R² do golden contra a convolução direta for menor que 0,999, e
+`--confere` também refaz o bsn16, que tem o Q em outra ordem (o bsh16 tem o mesmo Q do molde e não pegava o erro).
+
+Uso, na raiz do FastConv_SystemVerilog: python3 rtl/conv4x4/data/bsp/gera.py <nome> [<nome> ...] | --confere
+  <nome>: bsq<ii> (entrada ii do pool), bsr16, bst16, bsv<ii> (variantes.json, do hub blocos_custo.py busca)
 """
+import ast
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from fractions import Fraction as Fr
 from pathlib import Path
 
 R = Path(__file__).resolve().parents[4]
@@ -25,6 +34,7 @@ PY = PILOTO / ".venv/bin/python"
 POOL = HUB / "submodules/winograd-identities/results/searches/pool-20261108/F4-3-bs7.pool.json"
 NOME = "conv-{}-i60-h16-t14-o16-m07-stream14-prefetch24-rowconst7"
 CARGA = "round-column-frac0-extra0-nbits16-cin16-cout16-l10c1"
+SIM = "sim/sim-032-16-16-l10c1-trunc-frac0-extra0-round-nbits16"
 PRONTOS = ("logical/results", "logical/reports", "xrun.log", "power_evaluation", "execution_time", "access_counts",
            "genus.log", "genus.cmd")
 ENV = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
@@ -37,17 +47,43 @@ def roda(*cmd, cwd):
     return r.stdout
 
 
-def gera(i):
-    alg = f"bsp{i:02d}"
-    sol = json.loads(POOL.read_text())["solutions"][i]
+def do_rtl(alg):
+    """Matrizes de um RTL existente, no formato do pool (A = Q·B dos pesos, B = saída, C = entrada)."""
+    m = {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse((DADOS / alg / "make_custom_build.py").read_text()).body
+         if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in ("C", "Q", "B", "A")}
+    return {"A": [[str(Fr(*q) * x) for x in r] for q, r in zip(m["Q"], m["B"])],
+            "B": [[str(x) for x in r] for r in m["A"]], "C": [[str(x) for x in r] for r in m["C"]]}
+
+
+def fonte(alg):
+    """Matrizes e descrição de cada nome."""
+    if alg in ("bsp00", "bsnxx"):
+        return ((json.loads(POOL.read_text())["solutions"][0]["matrices"], "conferência") if alg == "bsp00" else
+                (do_rtl("bsn16"), "conferência"))
+    if alg[:3] == "bsq":
+        s = json.loads(POOL.read_text())["solutions"][int(alg[3:])]
+        return s["matrices"], f"winograd-identities pool-20261108 F4-3-bs7, entry {int(alg[3:])}, hardware cost {s['custo']}"
+    if alg[:3] == "bsv":
+        v = json.loads((DADOS / "bsp/variantes.json").read_text())[alg]
+        return v["matrices"], f"pool entry {v['pool']} with term order {v['ordem']} and signs a {v['a']}, c {v['c']}"
+    d = json.loads((DADOS / "bso16/identidade.json").read_text())
+    if alg == "bsr16":
+        return d["matrices"], "bso16/identidade.json with the right Q: bsn16 with term signs and order of sinais_ordem.py"
+    assert alg == "bst16", alg
+    m, sv = do_rtl("bsn16"), d["perm"]
+    return ({"A": [m["A"][p] for p in sv], "B": [m["B"][p] for p in sv], "C": [[r[p] for p in sv] for r in m["C"]]},
+            "bsn16 with only the term order of bsr16, no sign changes")
+
+
+def gera(alg):
+    mat, desc = fonte(alg)
     D = DADOS / alg
     D.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        (Path(tmp) / "r.json").write_text(json.dumps(sol))
+        (Path(tmp) / "r.json").write_text(json.dumps({"matrices": mat}))
         roda(sys.executable, DADOS / "bsh16/from_result.py", Path(tmp) / "r.json", D / "make_custom_build.py",
-             f"manual_bitshift_pool_{i:02d}",
-             f"Materialise the {alg} F(4,3) build (bit-shift-ternary, 7 products, winograd-identities pool-20261108\n"
-             f"F4-3-bs7, entry {i}, hardware cost {sol['custo']}) from explicit matrices.", cwd=R)
+             f"manual_bitshift_{alg}",
+             f"Materialise the {alg} F(4,3) build (bit-shift-ternary, 7 products,\n{desc})\nfrom explicit matrices.", cwd=R)
     roda(FC / "fast-conv", "init", "2d", "-o", "4", "-w", "3", cwd=D)
     roda(FC / "fast-conv", "quant", "shift", "-b", "8", cwd=D)
     roda(FC / "python", "make_custom_build.py", cwd=D)
@@ -73,33 +109,35 @@ def gera(i):
         (sn / r).parent.mkdir(parents=True, exist_ok=True)
         (sn / r).write_text((R / f).read_text().replace("bsn16", alg))
     roda(FC / "python", "gen_real_workload.py", "--alg", alg, "--nbits", "16", "--cin", "16", "--cout", "16", cwd=PILOTO)
+    r2 = float(re.search(r"^R2: (\S+)", (D / SIM / "sim.txt").read_text(), re.M).group(1))
+    if r2 < 0.999:
+        sys.exit(f"{alg}: R2 do golden contra a convolução direta = {r2}")
     shutil.rmtree(D / "clib", ignore_errors=True)  # cabeçalhos C, não usados no RTL
-    print(alg, "ok", flush=True)
+    print(alg, "ok", f"R2 {r2:.6f}", flush=True)
     return alg
 
 
-def confere():
-    a = gera(0)
-    x, y = NOME.format(a), NOME.format("bsh16")
+def confere(a, ref):
+    gera(a)
+    x, y = NOME.format(a), NOME.format(ref)
     pares = [(L / f"{x}-subexpression-round-column.sv", L / f"{y}-subexpression-round-column.sv"),
-             (L / f"mult-matrices/{a}/mult_matrices.sv", L / "mult-matrices/bsh16/mult_matrices.sv"),
-             (L / f"pack-param/{a}/pack_param.sv", L / "pack-param/bsh16/pack_param.sv"),
-             (S / f"{x}-subexpression-{CARGA}/list-file.txt", S / f"{y}-subexpression-{CARGA}/list-file.txt")]
-    sim = "sim/sim-032-16-16-l10c1-trunc-frac0-extra0-round-nbits16/pack_data.sv"
-    pares.append((DADOS / a / sim, DADOS / "bsh16" / sim))
+             (L / f"mult-matrices/{a}/mult_matrices.sv", L / f"mult-matrices/{ref}/mult_matrices.sv"),
+             (L / f"pack-param/{a}/pack_param.sv", L / f"pack-param/{ref}/pack_param.sv"),
+             (S / f"{x}-subexpression-{CARGA}/list-file.txt", S / f"{y}-subexpression-{CARGA}/list-file.txt"),
+             (DADOS / a / SIM / "pack_data.sv", DADOS / ref / SIM / "pack_data.sv")]
     ok = True
     for p, q in pares:
-        igual = p.read_text().replace(a, "bsh16") == q.read_text()
+        igual = p.read_text().replace(a, ref) == q.read_text()
         ok &= igual
-        print("igual" if igual else "DIFERENTE", p.relative_to(R))
+        print("igual" if igual else "DIFERENTE", p.relative_to(R), flush=True)
     for d in [DADOS / a, *(L / m / a for m in ("mult-matrices", "mux-mult", "pack-param")), S / f"{x}-subexpression-{CARGA}"]:
         shutil.rmtree(d)
     pares[0][0].unlink()
-    sys.exit(0 if ok else 1)
+    return ok
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--confere"]:
-        confere()
+        sys.exit(0 if all([confere("bsp00", "bsh16"), confere("bsnxx", "bsn16")]) else 1)
     for k in sys.argv[1:]:
-        gera(int(k))
+        gera(k)

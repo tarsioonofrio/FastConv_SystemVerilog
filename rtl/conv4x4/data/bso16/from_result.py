@@ -12,6 +12,7 @@ Confere a identidade em frações (com Q·B no lugar de A) antes de gravar; B e 
 
 O molde padrão é o make_custom_build.py do bsc16 (bit-shift-ternary); para o ternário, use o do trn16 (mesma estrutura).
 """
+import ast
 import json
 import re
 import sys
@@ -23,6 +24,25 @@ MOLDE = Path(__file__).resolve().parent.parent / "bsc16" / "make_custom_build.py
 
 def lst(M):
     return "[\n" + "".join(f"    {list(r)},\n" for r in M) + "]"
+
+
+def troca(t, nome, M):
+    """Troca a atribuição de `nome` pela posição no arquivo. Até 2026-12-12 era um regex que exigia a lista em várias
+    linhas; Q está numa linha só no molde, nunca era trocado e todo RTL saía com o Q do bsc16 (bso16 e bsp06, 07, 12-15)."""
+    no, = [n for n in ast.parse(t).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == nome]
+    ls = t.split("\n")
+    return "\n".join(ls[:no.lineno - 1] + (f"{nome} = {M}" if nome == "Q" else f"{nome} = {lst(M)}").split("\n") + ls[no.end_lineno:])
+
+
+def confere(path):
+    """Identidade exata lida do arquivo gravado, não das variáveis."""
+    m = {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse(Path(path).read_text()).body
+         if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in ("C", "Q", "B", "A")}
+    for k in range(len(m["C"])):
+        for i in range(len(m["B"][0])):
+            for j in range(len(m["A"][0])):
+                s = sum(Fr(*m["Q"][p]) * m["B"][p][i] * m["A"][p][j] * m["C"][k][p] for p in range(len(m["Q"])))
+                assert s == (1 if k == i + j else 0), (str(path), k, i, j, s)
 
 
 def main(res, out, gen, doc, molde=None):
@@ -48,9 +68,10 @@ def main(res, out, gen, doc, molde=None):
     t = Path(molde or MOLDE).read_text()
     t = re.sub(r'^"""Materialise.*?\n\n', f'"""{doc}\n\n', t, count=1, flags=re.S | re.M)
     for nome, M in (("C", C), ("Q", Q), ("B", Bw), ("A", Bo)):
-        t = re.sub(rf"^{nome} = \[\n.*?^\]", f"{nome} = {lst(M)}", t, count=1, flags=re.S | re.M)
+        t = troca(t, nome, M)
     t = re.sub(r'"generator": "[^"]*"', f'"generator": "{gen}"', t)
     Path(out).write_text(t)
+    confere(out)
     print(f"ok: {n} produtos, identidade conferida, {out}")
 
 

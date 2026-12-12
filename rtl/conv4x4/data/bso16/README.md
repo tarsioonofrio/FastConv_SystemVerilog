@@ -1,5 +1,10 @@
 # `bso16`: a identidade do `bsn16` com sinais e ordem dos termos escolhidos para baixa atividade
 
+> **Errata (2026-12-12): o `bso16` calcula a convolução errada.** O `from_result.py` não trocava o `Q` do molde, e o `bso16`
+> saiu com os fatores do `bsc16` (R² do golden contra a convolução direta: −11). A comparação abaixo
+> com o `bsn16` não testa sinais e ordem. A versão certa é o `bsr16` (`../bsp/README.md`). Este RTL fica porque as medidas de
+> potência contra atividade dele são usadas no hub.
+
 Mesmas matrizes do `bsn16` (F(4,3) bit-shift-ternary, 7 produtos), a menos de duas liberdades que não mudam a identidade: a
 ordem dos termos (linhas do Hadamard) e os sinais por termo, (A_p, B_p, C_p) -> (a·A_p, a·c·B_p, c·C_p). No RTL, a lane q
 recebe a coluna q do tile transformado e a linha p avança a cada ciclo; os sinais e a ordem mudam os bits que trocam entre

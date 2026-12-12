@@ -25,7 +25,7 @@ before synthesis and the measured result.
 | `bsn16` | bit-shift-ternary: weights with factors 1, 1/2, 1/4; input and output in -1, 0, 1 | 7 | first 7-product identity (`winograd-identities`) |
 | `bsc16` | bit-shift-ternary, lowest transform cost 458 | 7 | `data/bsc16/README.md` |
 | `bsh16` | bit-shift-ternary chosen by the synthesis-calibrated cost | 7 | `data/bsh16/README.md` (also the `m25-2state` variant) |
-| `bso16` | `bsn16` with term signs and order chosen for low activity | 7 | `data/bso16/README.md` |
+| `bso16` | **wrong Q factors, does not compute the convolution** (see its README; fixed as `bsr16`) | 7 | `data/bso16/README.md` |
 | `trn16` | ternary: every coefficient in -1, 0, 1 | 8 | `data/trn16/README.md`; best area, energy and error among the subexpression versions |
 | `tro16` | `trn16` with term signs and order chosen for low activity | 8 | `data/tro16/README.md` |
 | `dcn16` | direct convolution written as a selection bilinear (transforms are wiring) | 12 | `data/dcn16/README.md`; reference for the sweeps |
