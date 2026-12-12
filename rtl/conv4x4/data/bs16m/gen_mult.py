@@ -5,10 +5,12 @@ carga real) e confere de novo a netlist das linhas estreitas em 200.036 pares an
 copia o topo `...-cset.sv`, troca a instância de MultipWideWeight pelo multiplicador novo e acrescenta o módulo no fim;
 a config de síntese é a da cset com o topo trocado (as transformadas continuam em mult-matrices/<alg>cse).
 
-Uso (da raiz do repositório): python3 rtl/conv4x4/data/bs16m/gen_mult.py
+Uso (da raiz do repositório): python3 rtl/conv4x4/data/bs16m/gen_mult.py [mult alg ...]
+(sem argumentos: boothd e boothdse nas 4 identidades bs; ex.: gen_mult.py boothdse bsp01 bsp02, 2026-12-12)
 """
 import importlib.util
 import shutil
+import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -17,7 +19,7 @@ spec = importlib.util.spec_from_file_location("gen_variantes", AQUI.parent / "tr
 gv = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gv)
 
-ALGS = ["bso16", "bsn16", "bsc16", "bsh16"]
+ALGS = sys.argv[2:] or ["bso16", "bsn16", "bsc16", "bsh16"]
 CARGA = "frac0-extra0-nbits16-cin16-cout16-l10c1"
 INST = "    MultipWideWeight #(.QUANT(PRODUCT_QUANT), .NBITS(NBITS),"
 
@@ -31,6 +33,8 @@ def main():
                         gv.modulo_boothd("MultipBooth4Feature")),
              "boothdse": ("MultipBooth4FeatureSE", "Booth radix-4 sobre o dado com linhas estreitas",
                           gv.modulo_boothse("MultipBooth4FeatureSE", cols, "dado"))}
+    if len(sys.argv) > 1:
+        mults = {sys.argv[1]: mults[sys.argv[1]]}
     lista = []
     for alg in ALGS:
         base = next(C4.glob(f"conv-{alg}-*-subexpression-round-column-cset.sv"))
@@ -61,7 +65,8 @@ def main():
                 f"Variante cset do {alg}", f"Variante cset + {suf} do {alg}"))
             lista.append(novo.name)
             print(novo.name)
-    (AQUI / "flow-mult.list").write_text("\n".join(lista) + "\n")
+    # com argumentos (identidades do pool), a lista vai para data/bsp
+    (AQUI / "flow-mult.list" if len(sys.argv) == 1 else AQUI.parent / "bsp" / "flow.list").write_text("\n".join(lista) + "\n")
 
 
 if __name__ == "__main__":
