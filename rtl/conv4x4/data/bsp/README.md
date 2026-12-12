@@ -31,3 +31,6 @@ A de menor potência é a `bsv02` (3,637 mW, contra 3,742 do `bsn16` na mesma im
 
 Ordem e sinais escolhidos por recozimento com a média de três camadas (hub `camadas_recoz.py`; `camadas_variantes.py` escreve em
 `variantes.json`), gerados por `camadas/gera_rtl.sh` do hub. `flow-l2.list`: as três com `boothdse` e `boothd`, e o `bsv02` com `boothd`.
+
+Resultado na `l10c1`: nenhuma nova ficou abaixo do `bsv02` com o mesmo multiplicador (`boothdse`: 3,646 a 3,699 mW, contra 3,637). O `boothd` baixa as
+quatro (0,3 a 1,1%), e a menor potência passa a ser `bsv02` com `boothd`, 3,614 mW. Folga de 6 a 16 ps.
