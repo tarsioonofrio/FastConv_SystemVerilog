@@ -1,0 +1,1010 @@
+module Transform #(
+    parameter int NBITS = 20,
+    parameter int CONV_OUTPUT_SIZE = 6,
+    parameter int CONV_INPUT_SIZE = 8,
+    parameter int CONV_KERNEL_SIZE = 6,
+    parameter int HADAMARD_SIZE = 11
+  ) (
+    input  logic [NBITS-1:0] pin [CONV_INPUT_SIZE*CONV_INPUT_SIZE-1:0],
+    output logic [NBITS-1:0] pout [HADAMARD_SIZE*HADAMARD_SIZE-1:0]
+  );
+  timeunit 1ns;
+  timeprecision 1ps;
+
+  logic [NBITS-1:0] partial [CONV_INPUT_SIZE*HADAMARD_SIZE-1:0];
+
+  // Instance of matrix multiplier "C"
+  MatrixC0 #(
+    .NBITS(NBITS),
+    .CONV_INPUT_SIZE(CONV_INPUT_SIZE),
+    .HADAMARD_SIZE(HADAMARD_SIZE)
+  ) matrix_c0(
+    .P(pin),
+    .soma(partial)
+  );
+  MatrixC1 #(
+    .NBITS(NBITS),
+    .CONV_INPUT_SIZE(CONV_INPUT_SIZE),
+    .HADAMARD_SIZE(HADAMARD_SIZE)
+  ) matrix_c1(
+    .P(partial),
+    .soma(pout)
+  );
+endmodule
+
+module Inverse #(
+    parameter int NBITS = 20,
+    parameter int CONV_OUTPUT_SIZE = 6,
+    parameter int CONV_INPUT_SIZE = 8,
+    parameter int CONV_KERNEL_SIZE = 6,
+    parameter int HADAMARD_SIZE = 11
+  ) (
+    input  logic [NBITS-1:0] pin [HADAMARD_SIZE*HADAMARD_SIZE-1:0],
+    output logic [NBITS-1:0] pout [CONV_OUTPUT_SIZE*CONV_OUTPUT_SIZE-1:0]
+ );
+  timeunit 1ns;
+  timeprecision 1ps;
+
+  logic [NBITS-1:0] partial [CONV_INPUT_SIZE*HADAMARD_SIZE-1:0];
+
+  MatrixA1 #(
+    .NBITS(NBITS),
+    .CONV_INPUT_SIZE(CONV_INPUT_SIZE),
+    .HADAMARD_SIZE(HADAMARD_SIZE)
+  ) matrix_a1 (
+    .P(pin),
+    .soma(partial)
+  );
+  MatrixA0 #(
+    .NBITS(NBITS),
+    .CONV_OUTPUT_SIZE(CONV_OUTPUT_SIZE),
+    .CONV_INPUT_SIZE(CONV_INPUT_SIZE),
+    .HADAMARD_SIZE(HADAMARD_SIZE)
+  ) matrix_a0 (
+    .P(partial),
+    .soma(pout)
+  );
+endmodule
+
+module MatrixC0 #(
+    parameter int NBITS = 20,
+    parameter int CONV_INPUT_SIZE = 8,
+    parameter int CONV_KERNEL_SIZE = 6,
+    parameter int HADAMARD_SIZE = 11
+  ) (
+    input  logic [NBITS-1:0] P [CONV_INPUT_SIZE*CONV_INPUT_SIZE-1:0],
+    output logic [NBITS-1:0] soma [CONV_INPUT_SIZE*HADAMARD_SIZE-1:0]
+  );
+  timeunit 1ns;
+  timeprecision 1ps;
+  logic [NBITS-1:0] sp0, sp1, sp2, sp3, sp4, sp5, sp6, sp7, sp8, sp9, sp10, sp11, sp12, sp13, sp14, sp15, sp16, sp17, sp18, sp19, sp20, sp21, sp22, sp23, sp24, sp25, sp26, sp27, sp28, sp29, sp30, sp31, sp32, sp33, sp34, sp35, sp36, sp37, sp38, sp39, sp40, sp41, sp42, sp43, sp44, sp45, sp46, sp47, sp48, sp49, sp50, sp51, sp52, sp53, sp54, sp55, sp56, sp57, sp58, sp59, sp60, sp61, sp62, sp63, sp64, sp65, sp66, sp67, sp68, sp69, sp70, sp71, sp72, sp73, sp74, sp75, sp76, sp77, sp78, sp79, sp80, sp81, sp82, sp83, sp84, sp85, sp86, sp87;
+  logic [NBITS-1:0] sn0, sn1, sn2, sn3, sn4, sn5, sn6, sn7, sn8, sn9, sn10, sn11, sn12, sn13, sn14, sn15, sn16, sn17, sn18, sn19, sn20, sn21, sn22, sn23, sn24, sn25, sn26, sn27, sn28, sn29, sn30, sn31, sn32, sn33, sn34, sn35, sn36, sn37, sn38, sn39, sn40, sn41, sn42, sn43, sn44, sn45, sn46, sn47, sn48, sn49, sn50, sn51, sn52, sn53, sn54, sn55, sn56, sn57, sn58, sn59, sn60, sn61, sn62, sn63, sn64, sn65, sn66, sn67, sn68, sn69, sn70, sn71, sn72, sn73, sn74, sn75, sn76, sn77, sn78, sn79, sn80, sn81, sn82, sn83, sn84, sn85, sn86, sn87;
+
+  CSA_3 #(.NBITS(NBITS)) csa_p0(P[0], P[1], P[3], sp0);
+  assign sp1 = P[3];
+  CSA_2 #(.NBITS(NBITS)) csa_p2(P[1], P[6], sp2);
+  CSA_2 #(.NBITS(NBITS)) csa_p3(P[2], P[4], sp3);
+  CSA_2 #(.NBITS(NBITS)) csa_p4(P[3], P[5], sp4);
+  CSA_3 #(.NBITS(NBITS)) csa_p5(P[4], P[6], P[7], sp5);
+  assign sp6 = P[4];
+  CSA_2 #(.NBITS(NBITS)) csa_p7(P[2], P[4], sp7);
+  CSA_2 #(.NBITS(NBITS)) csa_p8(P[3], P[5], sp8);
+  assign sp9 = P[3];
+  assign sp10 = P[4];
+  CSA_3 #(.NBITS(NBITS)) csa_p11(P[8], P[9], P[11], sp11);
+  assign sp12 = P[11];
+  CSA_2 #(.NBITS(NBITS)) csa_p13(P[9], P[14], sp13);
+  CSA_2 #(.NBITS(NBITS)) csa_p14(P[10], P[12], sp14);
+  CSA_2 #(.NBITS(NBITS)) csa_p15(P[11], P[13], sp15);
+  CSA_3 #(.NBITS(NBITS)) csa_p16(P[12], P[14], P[15], sp16);
+  assign sp17 = P[12];
+  CSA_2 #(.NBITS(NBITS)) csa_p18(P[10], P[12], sp18);
+  CSA_2 #(.NBITS(NBITS)) csa_p19(P[11], P[13], sp19);
+  assign sp20 = P[11];
+  assign sp21 = P[12];
+  CSA_3 #(.NBITS(NBITS)) csa_p22(P[16], P[17], P[19], sp22);
+  assign sp23 = P[19];
+  CSA_2 #(.NBITS(NBITS)) csa_p24(P[17], P[22], sp24);
+  CSA_2 #(.NBITS(NBITS)) csa_p25(P[18], P[20], sp25);
+  CSA_2 #(.NBITS(NBITS)) csa_p26(P[19], P[21], sp26);
+  CSA_3 #(.NBITS(NBITS)) csa_p27(P[20], P[22], P[23], sp27);
+  assign sp28 = P[20];
+  CSA_2 #(.NBITS(NBITS)) csa_p29(P[18], P[20], sp29);
+  CSA_2 #(.NBITS(NBITS)) csa_p30(P[19], P[21], sp30);
+  assign sp31 = P[19];
+  assign sp32 = P[20];
+  CSA_3 #(.NBITS(NBITS)) csa_p33(P[24], P[25], P[27], sp33);
+  assign sp34 = P[27];
+  CSA_2 #(.NBITS(NBITS)) csa_p35(P[25], P[30], sp35);
+  CSA_2 #(.NBITS(NBITS)) csa_p36(P[26], P[28], sp36);
+  CSA_2 #(.NBITS(NBITS)) csa_p37(P[27], P[29], sp37);
+  CSA_3 #(.NBITS(NBITS)) csa_p38(P[28], P[30], P[31], sp38);
+  assign sp39 = P[28];
+  CSA_2 #(.NBITS(NBITS)) csa_p40(P[26], P[28], sp40);
+  CSA_2 #(.NBITS(NBITS)) csa_p41(P[27], P[29], sp41);
+  assign sp42 = P[27];
+  assign sp43 = P[28];
+  CSA_3 #(.NBITS(NBITS)) csa_p44(P[32], P[33], P[35], sp44);
+  assign sp45 = P[35];
+  CSA_2 #(.NBITS(NBITS)) csa_p46(P[33], P[38], sp46);
+  CSA_2 #(.NBITS(NBITS)) csa_p47(P[34], P[36], sp47);
+  CSA_2 #(.NBITS(NBITS)) csa_p48(P[35], P[37], sp48);
+  CSA_3 #(.NBITS(NBITS)) csa_p49(P[36], P[38], P[39], sp49);
+  assign sp50 = P[36];
+  CSA_2 #(.NBITS(NBITS)) csa_p51(P[34], P[36], sp51);
+  CSA_2 #(.NBITS(NBITS)) csa_p52(P[35], P[37], sp52);
+  assign sp53 = P[35];
+  assign sp54 = P[36];
+  CSA_3 #(.NBITS(NBITS)) csa_p55(P[40], P[41], P[43], sp55);
+  assign sp56 = P[43];
+  CSA_2 #(.NBITS(NBITS)) csa_p57(P[41], P[46], sp57);
+  CSA_2 #(.NBITS(NBITS)) csa_p58(P[42], P[44], sp58);
+  CSA_2 #(.NBITS(NBITS)) csa_p59(P[43], P[45], sp59);
+  CSA_3 #(.NBITS(NBITS)) csa_p60(P[44], P[46], P[47], sp60);
+  assign sp61 = P[44];
+  CSA_2 #(.NBITS(NBITS)) csa_p62(P[42], P[44], sp62);
+  CSA_2 #(.NBITS(NBITS)) csa_p63(P[43], P[45], sp63);
+  assign sp64 = P[43];
+  assign sp65 = P[44];
+  CSA_3 #(.NBITS(NBITS)) csa_p66(P[48], P[49], P[51], sp66);
+  assign sp67 = P[51];
+  CSA_2 #(.NBITS(NBITS)) csa_p68(P[49], P[54], sp68);
+  CSA_2 #(.NBITS(NBITS)) csa_p69(P[50], P[52], sp69);
+  CSA_2 #(.NBITS(NBITS)) csa_p70(P[51], P[53], sp70);
+  CSA_3 #(.NBITS(NBITS)) csa_p71(P[52], P[54], P[55], sp71);
+  assign sp72 = P[52];
+  CSA_2 #(.NBITS(NBITS)) csa_p73(P[50], P[52], sp73);
+  CSA_2 #(.NBITS(NBITS)) csa_p74(P[51], P[53], sp74);
+  assign sp75 = P[51];
+  assign sp76 = P[52];
+  CSA_3 #(.NBITS(NBITS)) csa_p77(P[56], P[57], P[59], sp77);
+  assign sp78 = P[59];
+  CSA_2 #(.NBITS(NBITS)) csa_p79(P[57], P[62], sp79);
+  CSA_2 #(.NBITS(NBITS)) csa_p80(P[58], P[60], sp80);
+  CSA_2 #(.NBITS(NBITS)) csa_p81(P[59], P[61], sp81);
+  CSA_3 #(.NBITS(NBITS)) csa_p82(P[60], P[62], P[63], sp82);
+  assign sp83 = P[60];
+  CSA_2 #(.NBITS(NBITS)) csa_p84(P[58], P[60], sp84);
+  CSA_2 #(.NBITS(NBITS)) csa_p85(P[59], P[61], sp85);
+  assign sp86 = P[59];
+  assign sp87 = P[60];
+  assign sn0 = P[4];
+  assign sn1 = P[6];
+  CSA_2 #(.NBITS(NBITS)) csa_n2(P[3], P[4], sn2);
+  CSA_2 #(.NBITS(NBITS)) csa_n3(P[1], P[3], sn3);
+  assign sn5 = P[3];
+  assign sn6 = P[3];
+  CSA_2 #(.NBITS(NBITS)) csa_n8(P[4], P[6], sn8);
+  CSA_2 #(.NBITS(NBITS)) csa_n9(P[2], P[4], sn9);
+  CSA_2 #(.NBITS(NBITS)) csa_n10(P[3], P[5], sn10);
+  assign sn11 = P[12];
+  assign sn12 = P[14];
+  CSA_2 #(.NBITS(NBITS)) csa_n13(P[11], P[12], sn13);
+  CSA_2 #(.NBITS(NBITS)) csa_n14(P[9], P[11], sn14);
+  assign sn16 = P[11];
+  assign sn17 = P[11];
+  CSA_2 #(.NBITS(NBITS)) csa_n19(P[12], P[14], sn19);
+  CSA_2 #(.NBITS(NBITS)) csa_n20(P[10], P[12], sn20);
+  CSA_2 #(.NBITS(NBITS)) csa_n21(P[11], P[13], sn21);
+  assign sn22 = P[20];
+  assign sn23 = P[22];
+  CSA_2 #(.NBITS(NBITS)) csa_n24(P[19], P[20], sn24);
+  CSA_2 #(.NBITS(NBITS)) csa_n25(P[17], P[19], sn25);
+  assign sn27 = P[19];
+  assign sn28 = P[19];
+  CSA_2 #(.NBITS(NBITS)) csa_n30(P[20], P[22], sn30);
+  CSA_2 #(.NBITS(NBITS)) csa_n31(P[18], P[20], sn31);
+  CSA_2 #(.NBITS(NBITS)) csa_n32(P[19], P[21], sn32);
+  assign sn33 = P[28];
+  assign sn34 = P[30];
+  CSA_2 #(.NBITS(NBITS)) csa_n35(P[27], P[28], sn35);
+  CSA_2 #(.NBITS(NBITS)) csa_n36(P[25], P[27], sn36);
+  assign sn38 = P[27];
+  assign sn39 = P[27];
+  CSA_2 #(.NBITS(NBITS)) csa_n41(P[28], P[30], sn41);
+  CSA_2 #(.NBITS(NBITS)) csa_n42(P[26], P[28], sn42);
+  CSA_2 #(.NBITS(NBITS)) csa_n43(P[27], P[29], sn43);
+  assign sn44 = P[36];
+  assign sn45 = P[38];
+  CSA_2 #(.NBITS(NBITS)) csa_n46(P[35], P[36], sn46);
+  CSA_2 #(.NBITS(NBITS)) csa_n47(P[33], P[35], sn47);
+  assign sn49 = P[35];
+  assign sn50 = P[35];
+  CSA_2 #(.NBITS(NBITS)) csa_n52(P[36], P[38], sn52);
+  CSA_2 #(.NBITS(NBITS)) csa_n53(P[34], P[36], sn53);
+  CSA_2 #(.NBITS(NBITS)) csa_n54(P[35], P[37], sn54);
+  assign sn55 = P[44];
+  assign sn56 = P[46];
+  CSA_2 #(.NBITS(NBITS)) csa_n57(P[43], P[44], sn57);
+  CSA_2 #(.NBITS(NBITS)) csa_n58(P[41], P[43], sn58);
+  assign sn60 = P[43];
+  assign sn61 = P[43];
+  CSA_2 #(.NBITS(NBITS)) csa_n63(P[44], P[46], sn63);
+  CSA_2 #(.NBITS(NBITS)) csa_n64(P[42], P[44], sn64);
+  CSA_2 #(.NBITS(NBITS)) csa_n65(P[43], P[45], sn65);
+  assign sn66 = P[52];
+  assign sn67 = P[54];
+  CSA_2 #(.NBITS(NBITS)) csa_n68(P[51], P[52], sn68);
+  CSA_2 #(.NBITS(NBITS)) csa_n69(P[49], P[51], sn69);
+  assign sn71 = P[51];
+  assign sn72 = P[51];
+  CSA_2 #(.NBITS(NBITS)) csa_n74(P[52], P[54], sn74);
+  CSA_2 #(.NBITS(NBITS)) csa_n75(P[50], P[52], sn75);
+  CSA_2 #(.NBITS(NBITS)) csa_n76(P[51], P[53], sn76);
+  assign sn77 = P[60];
+  assign sn78 = P[62];
+  CSA_2 #(.NBITS(NBITS)) csa_n79(P[59], P[60], sn79);
+  CSA_2 #(.NBITS(NBITS)) csa_n80(P[57], P[59], sn80);
+  assign sn82 = P[59];
+  assign sn83 = P[59];
+  CSA_2 #(.NBITS(NBITS)) csa_n85(P[60], P[62], sn85);
+  CSA_2 #(.NBITS(NBITS)) csa_n86(P[58], P[60], sn86);
+  CSA_2 #(.NBITS(NBITS)) csa_n87(P[59], P[61], sn87);
+  assign soma[0] = sp0 - sn0;
+  assign soma[1] = sp1 - sn1;
+  assign soma[2] = sp2 - sn2;
+  assign soma[3] = sp3 - sn3;
+  assign soma[4] = sp4;
+  assign soma[5] = sp5 - sn5;
+  assign soma[6] = sp6 - sn6;
+  assign soma[7] = sp7;
+  assign soma[8] = sp8 - sn8;
+  assign soma[9] = sp9 - sn9;
+  assign soma[10] = sp10 - sn10;
+  assign soma[11] = sp11 - sn11;
+  assign soma[12] = sp12 - sn12;
+  assign soma[13] = sp13 - sn13;
+  assign soma[14] = sp14 - sn14;
+  assign soma[15] = sp15;
+  assign soma[16] = sp16 - sn16;
+  assign soma[17] = sp17 - sn17;
+  assign soma[18] = sp18;
+  assign soma[19] = sp19 - sn19;
+  assign soma[20] = sp20 - sn20;
+  assign soma[21] = sp21 - sn21;
+  assign soma[22] = sp22 - sn22;
+  assign soma[23] = sp23 - sn23;
+  assign soma[24] = sp24 - sn24;
+  assign soma[25] = sp25 - sn25;
+  assign soma[26] = sp26;
+  assign soma[27] = sp27 - sn27;
+  assign soma[28] = sp28 - sn28;
+  assign soma[29] = sp29;
+  assign soma[30] = sp30 - sn30;
+  assign soma[31] = sp31 - sn31;
+  assign soma[32] = sp32 - sn32;
+  assign soma[33] = sp33 - sn33;
+  assign soma[34] = sp34 - sn34;
+  assign soma[35] = sp35 - sn35;
+  assign soma[36] = sp36 - sn36;
+  assign soma[37] = sp37;
+  assign soma[38] = sp38 - sn38;
+  assign soma[39] = sp39 - sn39;
+  assign soma[40] = sp40;
+  assign soma[41] = sp41 - sn41;
+  assign soma[42] = sp42 - sn42;
+  assign soma[43] = sp43 - sn43;
+  assign soma[44] = sp44 - sn44;
+  assign soma[45] = sp45 - sn45;
+  assign soma[46] = sp46 - sn46;
+  assign soma[47] = sp47 - sn47;
+  assign soma[48] = sp48;
+  assign soma[49] = sp49 - sn49;
+  assign soma[50] = sp50 - sn50;
+  assign soma[51] = sp51;
+  assign soma[52] = sp52 - sn52;
+  assign soma[53] = sp53 - sn53;
+  assign soma[54] = sp54 - sn54;
+  assign soma[55] = sp55 - sn55;
+  assign soma[56] = sp56 - sn56;
+  assign soma[57] = sp57 - sn57;
+  assign soma[58] = sp58 - sn58;
+  assign soma[59] = sp59;
+  assign soma[60] = sp60 - sn60;
+  assign soma[61] = sp61 - sn61;
+  assign soma[62] = sp62;
+  assign soma[63] = sp63 - sn63;
+  assign soma[64] = sp64 - sn64;
+  assign soma[65] = sp65 - sn65;
+  assign soma[66] = sp66 - sn66;
+  assign soma[67] = sp67 - sn67;
+  assign soma[68] = sp68 - sn68;
+  assign soma[69] = sp69 - sn69;
+  assign soma[70] = sp70;
+  assign soma[71] = sp71 - sn71;
+  assign soma[72] = sp72 - sn72;
+  assign soma[73] = sp73;
+  assign soma[74] = sp74 - sn74;
+  assign soma[75] = sp75 - sn75;
+  assign soma[76] = sp76 - sn76;
+  assign soma[77] = sp77 - sn77;
+  assign soma[78] = sp78 - sn78;
+  assign soma[79] = sp79 - sn79;
+  assign soma[80] = sp80 - sn80;
+  assign soma[81] = sp81;
+  assign soma[82] = sp82 - sn82;
+  assign soma[83] = sp83 - sn83;
+  assign soma[84] = sp84;
+  assign soma[85] = sp85 - sn85;
+  assign soma[86] = sp86 - sn86;
+  assign soma[87] = sp87 - sn87;
+endmodule
+
+module MatrixC1 #(
+    parameter int NBITS = 20,
+    parameter int CONV_INPUT_SIZE = 8,
+    parameter int CONV_KERNEL_SIZE = 6,
+    parameter int HADAMARD_SIZE = 11
+  ) (
+    input  logic [NBITS-1:0] P [CONV_INPUT_SIZE*HADAMARD_SIZE-1:0],
+    output logic [NBITS-1:0] soma [HADAMARD_SIZE*HADAMARD_SIZE-1:0]
+  );
+  timeunit 1ns;
+  timeprecision 1ps;
+  logic [NBITS-1:0] sp0, sp1, sp2, sp3, sp4, sp5, sp6, sp7, sp8, sp9, sp10, sp11, sp12, sp13, sp14, sp15, sp16, sp17, sp18, sp19, sp20, sp21, sp22, sp23, sp24, sp25, sp26, sp27, sp28, sp29, sp30, sp31, sp32, sp33, sp34, sp35, sp36, sp37, sp38, sp39, sp40, sp41, sp42, sp43, sp44, sp45, sp46, sp47, sp48, sp49, sp50, sp51, sp52, sp53, sp54, sp55, sp56, sp57, sp58, sp59, sp60, sp61, sp62, sp63, sp64, sp65, sp66, sp67, sp68, sp69, sp70, sp71, sp72, sp73, sp74, sp75, sp76, sp77, sp78, sp79, sp80, sp81, sp82, sp83, sp84, sp85, sp86, sp87, sp88, sp89, sp90, sp91, sp92, sp93, sp94, sp95, sp96, sp97, sp98, sp99, sp100, sp101, sp102, sp103, sp104, sp105, sp106, sp107, sp108, sp109, sp110, sp111, sp112, sp113, sp114, sp115, sp116, sp117, sp118, sp119, sp120;
+  logic [NBITS-1:0] sn0, sn1, sn2, sn3, sn4, sn5, sn6, sn7, sn8, sn9, sn10, sn11, sn12, sn13, sn14, sn15, sn16, sn17, sn18, sn19, sn20, sn21, sn22, sn23, sn24, sn25, sn26, sn27, sn28, sn29, sn30, sn31, sn32, sn33, sn34, sn35, sn36, sn37, sn38, sn39, sn40, sn41, sn42, sn43, sn44, sn45, sn46, sn47, sn48, sn49, sn50, sn51, sn52, sn53, sn54, sn55, sn56, sn57, sn58, sn59, sn60, sn61, sn62, sn63, sn64, sn65, sn66, sn67, sn68, sn69, sn70, sn71, sn72, sn73, sn74, sn75, sn76, sn77, sn78, sn79, sn80, sn81, sn82, sn83, sn84, sn85, sn86, sn87, sn88, sn89, sn90, sn91, sn92, sn93, sn94, sn95, sn96, sn97, sn98, sn99, sn100, sn101, sn102, sn103, sn104, sn105, sn106, sn107, sn108, sn109, sn110, sn111, sn112, sn113, sn114, sn115, sn116, sn117, sn118, sn119, sn120;
+
+  CSA_3 #(.NBITS(NBITS)) csa_p0(P[0], P[11], P[33], sp0);
+  CSA_3 #(.NBITS(NBITS)) csa_p1(P[1], P[12], P[34], sp1);
+  CSA_3 #(.NBITS(NBITS)) csa_p2(P[2], P[13], P[35], sp2);
+  CSA_3 #(.NBITS(NBITS)) csa_p3(P[3], P[14], P[36], sp3);
+  CSA_3 #(.NBITS(NBITS)) csa_p4(P[4], P[15], P[37], sp4);
+  CSA_3 #(.NBITS(NBITS)) csa_p5(P[5], P[16], P[38], sp5);
+  CSA_3 #(.NBITS(NBITS)) csa_p6(P[6], P[17], P[39], sp6);
+  CSA_3 #(.NBITS(NBITS)) csa_p7(P[7], P[18], P[40], sp7);
+  CSA_3 #(.NBITS(NBITS)) csa_p8(P[8], P[19], P[41], sp8);
+  CSA_3 #(.NBITS(NBITS)) csa_p9(P[9], P[20], P[42], sp9);
+  CSA_3 #(.NBITS(NBITS)) csa_p10(P[10], P[21], P[43], sp10);
+  assign sp11 = P[33];
+  assign sp12 = P[34];
+  assign sp13 = P[35];
+  assign sp14 = P[36];
+  assign sp15 = P[37];
+  assign sp16 = P[38];
+  assign sp17 = P[39];
+  assign sp18 = P[40];
+  assign sp19 = P[41];
+  assign sp20 = P[42];
+  assign sp21 = P[43];
+  CSA_2 #(.NBITS(NBITS)) csa_p22(P[11], P[66], sp22);
+  CSA_2 #(.NBITS(NBITS)) csa_p23(P[12], P[67], sp23);
+  CSA_2 #(.NBITS(NBITS)) csa_p24(P[13], P[68], sp24);
+  CSA_2 #(.NBITS(NBITS)) csa_p25(P[14], P[69], sp25);
+  CSA_2 #(.NBITS(NBITS)) csa_p26(P[15], P[70], sp26);
+  CSA_2 #(.NBITS(NBITS)) csa_p27(P[16], P[71], sp27);
+  CSA_2 #(.NBITS(NBITS)) csa_p28(P[17], P[72], sp28);
+  CSA_2 #(.NBITS(NBITS)) csa_p29(P[18], P[73], sp29);
+  CSA_2 #(.NBITS(NBITS)) csa_p30(P[19], P[74], sp30);
+  CSA_2 #(.NBITS(NBITS)) csa_p31(P[20], P[75], sp31);
+  CSA_2 #(.NBITS(NBITS)) csa_p32(P[21], P[76], sp32);
+  CSA_2 #(.NBITS(NBITS)) csa_p33(P[22], P[44], sp33);
+  CSA_2 #(.NBITS(NBITS)) csa_p34(P[23], P[45], sp34);
+  CSA_2 #(.NBITS(NBITS)) csa_p35(P[24], P[46], sp35);
+  CSA_2 #(.NBITS(NBITS)) csa_p36(P[25], P[47], sp36);
+  CSA_2 #(.NBITS(NBITS)) csa_p37(P[26], P[48], sp37);
+  CSA_2 #(.NBITS(NBITS)) csa_p38(P[27], P[49], sp38);
+  CSA_2 #(.NBITS(NBITS)) csa_p39(P[28], P[50], sp39);
+  CSA_2 #(.NBITS(NBITS)) csa_p40(P[29], P[51], sp40);
+  CSA_2 #(.NBITS(NBITS)) csa_p41(P[30], P[52], sp41);
+  CSA_2 #(.NBITS(NBITS)) csa_p42(P[31], P[53], sp42);
+  CSA_2 #(.NBITS(NBITS)) csa_p43(P[32], P[54], sp43);
+  CSA_2 #(.NBITS(NBITS)) csa_p44(P[33], P[55], sp44);
+  CSA_2 #(.NBITS(NBITS)) csa_p45(P[34], P[56], sp45);
+  CSA_2 #(.NBITS(NBITS)) csa_p46(P[35], P[57], sp46);
+  CSA_2 #(.NBITS(NBITS)) csa_p47(P[36], P[58], sp47);
+  CSA_2 #(.NBITS(NBITS)) csa_p48(P[37], P[59], sp48);
+  CSA_2 #(.NBITS(NBITS)) csa_p49(P[38], P[60], sp49);
+  CSA_2 #(.NBITS(NBITS)) csa_p50(P[39], P[61], sp50);
+  CSA_2 #(.NBITS(NBITS)) csa_p51(P[40], P[62], sp51);
+  CSA_2 #(.NBITS(NBITS)) csa_p52(P[41], P[63], sp52);
+  CSA_2 #(.NBITS(NBITS)) csa_p53(P[42], P[64], sp53);
+  CSA_2 #(.NBITS(NBITS)) csa_p54(P[43], P[65], sp54);
+  CSA_3 #(.NBITS(NBITS)) csa_p55(P[44], P[66], P[77], sp55);
+  CSA_3 #(.NBITS(NBITS)) csa_p56(P[45], P[67], P[78], sp56);
+  CSA_3 #(.NBITS(NBITS)) csa_p57(P[46], P[68], P[79], sp57);
+  CSA_3 #(.NBITS(NBITS)) csa_p58(P[47], P[69], P[80], sp58);
+  CSA_3 #(.NBITS(NBITS)) csa_p59(P[48], P[70], P[81], sp59);
+  CSA_3 #(.NBITS(NBITS)) csa_p60(P[49], P[71], P[82], sp60);
+  CSA_3 #(.NBITS(NBITS)) csa_p61(P[50], P[72], P[83], sp61);
+  CSA_3 #(.NBITS(NBITS)) csa_p62(P[51], P[73], P[84], sp62);
+  CSA_3 #(.NBITS(NBITS)) csa_p63(P[52], P[74], P[85], sp63);
+  CSA_3 #(.NBITS(NBITS)) csa_p64(P[53], P[75], P[86], sp64);
+  CSA_3 #(.NBITS(NBITS)) csa_p65(P[54], P[76], P[87], sp65);
+  assign sp66 = P[44];
+  assign sp67 = P[45];
+  assign sp68 = P[46];
+  assign sp69 = P[47];
+  assign sp70 = P[48];
+  assign sp71 = P[49];
+  assign sp72 = P[50];
+  assign sp73 = P[51];
+  assign sp74 = P[52];
+  assign sp75 = P[53];
+  assign sp76 = P[54];
+  CSA_2 #(.NBITS(NBITS)) csa_p77(P[22], P[44], sp77);
+  CSA_2 #(.NBITS(NBITS)) csa_p78(P[23], P[45], sp78);
+  CSA_2 #(.NBITS(NBITS)) csa_p79(P[24], P[46], sp79);
+  CSA_2 #(.NBITS(NBITS)) csa_p80(P[25], P[47], sp80);
+  CSA_2 #(.NBITS(NBITS)) csa_p81(P[26], P[48], sp81);
+  CSA_2 #(.NBITS(NBITS)) csa_p82(P[27], P[49], sp82);
+  CSA_2 #(.NBITS(NBITS)) csa_p83(P[28], P[50], sp83);
+  CSA_2 #(.NBITS(NBITS)) csa_p84(P[29], P[51], sp84);
+  CSA_2 #(.NBITS(NBITS)) csa_p85(P[30], P[52], sp85);
+  CSA_2 #(.NBITS(NBITS)) csa_p86(P[31], P[53], sp86);
+  CSA_2 #(.NBITS(NBITS)) csa_p87(P[32], P[54], sp87);
+  CSA_2 #(.NBITS(NBITS)) csa_p88(P[33], P[55], sp88);
+  CSA_2 #(.NBITS(NBITS)) csa_p89(P[34], P[56], sp89);
+  CSA_2 #(.NBITS(NBITS)) csa_p90(P[35], P[57], sp90);
+  CSA_2 #(.NBITS(NBITS)) csa_p91(P[36], P[58], sp91);
+  CSA_2 #(.NBITS(NBITS)) csa_p92(P[37], P[59], sp92);
+  CSA_2 #(.NBITS(NBITS)) csa_p93(P[38], P[60], sp93);
+  CSA_2 #(.NBITS(NBITS)) csa_p94(P[39], P[61], sp94);
+  CSA_2 #(.NBITS(NBITS)) csa_p95(P[40], P[62], sp95);
+  CSA_2 #(.NBITS(NBITS)) csa_p96(P[41], P[63], sp96);
+  CSA_2 #(.NBITS(NBITS)) csa_p97(P[42], P[64], sp97);
+  CSA_2 #(.NBITS(NBITS)) csa_p98(P[43], P[65], sp98);
+  assign sp99 = P[33];
+  assign sp100 = P[34];
+  assign sp101 = P[35];
+  assign sp102 = P[36];
+  assign sp103 = P[37];
+  assign sp104 = P[38];
+  assign sp105 = P[39];
+  assign sp106 = P[40];
+  assign sp107 = P[41];
+  assign sp108 = P[42];
+  assign sp109 = P[43];
+  assign sp110 = P[44];
+  assign sp111 = P[45];
+  assign sp112 = P[46];
+  assign sp113 = P[47];
+  assign sp114 = P[48];
+  assign sp115 = P[49];
+  assign sp116 = P[50];
+  assign sp117 = P[51];
+  assign sp118 = P[52];
+  assign sp119 = P[53];
+  assign sp120 = P[54];
+  assign sn0 = P[44];
+  assign sn1 = P[45];
+  assign sn2 = P[46];
+  assign sn3 = P[47];
+  assign sn4 = P[48];
+  assign sn5 = P[49];
+  assign sn6 = P[50];
+  assign sn7 = P[51];
+  assign sn8 = P[52];
+  assign sn9 = P[53];
+  assign sn10 = P[54];
+  assign sn11 = P[66];
+  assign sn12 = P[67];
+  assign sn13 = P[68];
+  assign sn14 = P[69];
+  assign sn15 = P[70];
+  assign sn16 = P[71];
+  assign sn17 = P[72];
+  assign sn18 = P[73];
+  assign sn19 = P[74];
+  assign sn20 = P[75];
+  assign sn21 = P[76];
+  CSA_2 #(.NBITS(NBITS)) csa_n22(P[33], P[44], sn22);
+  CSA_2 #(.NBITS(NBITS)) csa_n23(P[34], P[45], sn23);
+  CSA_2 #(.NBITS(NBITS)) csa_n24(P[35], P[46], sn24);
+  CSA_2 #(.NBITS(NBITS)) csa_n25(P[36], P[47], sn25);
+  CSA_2 #(.NBITS(NBITS)) csa_n26(P[37], P[48], sn26);
+  CSA_2 #(.NBITS(NBITS)) csa_n27(P[38], P[49], sn27);
+  CSA_2 #(.NBITS(NBITS)) csa_n28(P[39], P[50], sn28);
+  CSA_2 #(.NBITS(NBITS)) csa_n29(P[40], P[51], sn29);
+  CSA_2 #(.NBITS(NBITS)) csa_n30(P[41], P[52], sn30);
+  CSA_2 #(.NBITS(NBITS)) csa_n31(P[42], P[53], sn31);
+  CSA_2 #(.NBITS(NBITS)) csa_n32(P[43], P[54], sn32);
+  CSA_2 #(.NBITS(NBITS)) csa_n33(P[11], P[33], sn33);
+  CSA_2 #(.NBITS(NBITS)) csa_n34(P[12], P[34], sn34);
+  CSA_2 #(.NBITS(NBITS)) csa_n35(P[13], P[35], sn35);
+  CSA_2 #(.NBITS(NBITS)) csa_n36(P[14], P[36], sn36);
+  CSA_2 #(.NBITS(NBITS)) csa_n37(P[15], P[37], sn37);
+  CSA_2 #(.NBITS(NBITS)) csa_n38(P[16], P[38], sn38);
+  CSA_2 #(.NBITS(NBITS)) csa_n39(P[17], P[39], sn39);
+  CSA_2 #(.NBITS(NBITS)) csa_n40(P[18], P[40], sn40);
+  CSA_2 #(.NBITS(NBITS)) csa_n41(P[19], P[41], sn41);
+  CSA_2 #(.NBITS(NBITS)) csa_n42(P[20], P[42], sn42);
+  CSA_2 #(.NBITS(NBITS)) csa_n43(P[21], P[43], sn43);
+  assign sn55 = P[33];
+  assign sn56 = P[34];
+  assign sn57 = P[35];
+  assign sn58 = P[36];
+  assign sn59 = P[37];
+  assign sn60 = P[38];
+  assign sn61 = P[39];
+  assign sn62 = P[40];
+  assign sn63 = P[41];
+  assign sn64 = P[42];
+  assign sn65 = P[43];
+  assign sn66 = P[33];
+  assign sn67 = P[34];
+  assign sn68 = P[35];
+  assign sn69 = P[36];
+  assign sn70 = P[37];
+  assign sn71 = P[38];
+  assign sn72 = P[39];
+  assign sn73 = P[40];
+  assign sn74 = P[41];
+  assign sn75 = P[42];
+  assign sn76 = P[43];
+  CSA_2 #(.NBITS(NBITS)) csa_n88(P[44], P[66], sn88);
+  CSA_2 #(.NBITS(NBITS)) csa_n89(P[45], P[67], sn89);
+  CSA_2 #(.NBITS(NBITS)) csa_n90(P[46], P[68], sn90);
+  CSA_2 #(.NBITS(NBITS)) csa_n91(P[47], P[69], sn91);
+  CSA_2 #(.NBITS(NBITS)) csa_n92(P[48], P[70], sn92);
+  CSA_2 #(.NBITS(NBITS)) csa_n93(P[49], P[71], sn93);
+  CSA_2 #(.NBITS(NBITS)) csa_n94(P[50], P[72], sn94);
+  CSA_2 #(.NBITS(NBITS)) csa_n95(P[51], P[73], sn95);
+  CSA_2 #(.NBITS(NBITS)) csa_n96(P[52], P[74], sn96);
+  CSA_2 #(.NBITS(NBITS)) csa_n97(P[53], P[75], sn97);
+  CSA_2 #(.NBITS(NBITS)) csa_n98(P[54], P[76], sn98);
+  CSA_2 #(.NBITS(NBITS)) csa_n99(P[22], P[44], sn99);
+  CSA_2 #(.NBITS(NBITS)) csa_n100(P[23], P[45], sn100);
+  CSA_2 #(.NBITS(NBITS)) csa_n101(P[24], P[46], sn101);
+  CSA_2 #(.NBITS(NBITS)) csa_n102(P[25], P[47], sn102);
+  CSA_2 #(.NBITS(NBITS)) csa_n103(P[26], P[48], sn103);
+  CSA_2 #(.NBITS(NBITS)) csa_n104(P[27], P[49], sn104);
+  CSA_2 #(.NBITS(NBITS)) csa_n105(P[28], P[50], sn105);
+  CSA_2 #(.NBITS(NBITS)) csa_n106(P[29], P[51], sn106);
+  CSA_2 #(.NBITS(NBITS)) csa_n107(P[30], P[52], sn107);
+  CSA_2 #(.NBITS(NBITS)) csa_n108(P[31], P[53], sn108);
+  CSA_2 #(.NBITS(NBITS)) csa_n109(P[32], P[54], sn109);
+  CSA_2 #(.NBITS(NBITS)) csa_n110(P[33], P[55], sn110);
+  CSA_2 #(.NBITS(NBITS)) csa_n111(P[34], P[56], sn111);
+  CSA_2 #(.NBITS(NBITS)) csa_n112(P[35], P[57], sn112);
+  CSA_2 #(.NBITS(NBITS)) csa_n113(P[36], P[58], sn113);
+  CSA_2 #(.NBITS(NBITS)) csa_n114(P[37], P[59], sn114);
+  CSA_2 #(.NBITS(NBITS)) csa_n115(P[38], P[60], sn115);
+  CSA_2 #(.NBITS(NBITS)) csa_n116(P[39], P[61], sn116);
+  CSA_2 #(.NBITS(NBITS)) csa_n117(P[40], P[62], sn117);
+  CSA_2 #(.NBITS(NBITS)) csa_n118(P[41], P[63], sn118);
+  CSA_2 #(.NBITS(NBITS)) csa_n119(P[42], P[64], sn119);
+  CSA_2 #(.NBITS(NBITS)) csa_n120(P[43], P[65], sn120);
+  assign soma[0] = sp0 - sn0;
+  assign soma[1] = sp1 - sn1;
+  assign soma[2] = sp2 - sn2;
+  assign soma[3] = sp3 - sn3;
+  assign soma[4] = sp4 - sn4;
+  assign soma[5] = sp5 - sn5;
+  assign soma[6] = sp6 - sn6;
+  assign soma[7] = sp7 - sn7;
+  assign soma[8] = sp8 - sn8;
+  assign soma[9] = sp9 - sn9;
+  assign soma[10] = sp10 - sn10;
+  assign soma[11] = sp11 - sn11;
+  assign soma[12] = sp12 - sn12;
+  assign soma[13] = sp13 - sn13;
+  assign soma[14] = sp14 - sn14;
+  assign soma[15] = sp15 - sn15;
+  assign soma[16] = sp16 - sn16;
+  assign soma[17] = sp17 - sn17;
+  assign soma[18] = sp18 - sn18;
+  assign soma[19] = sp19 - sn19;
+  assign soma[20] = sp20 - sn20;
+  assign soma[21] = sp21 - sn21;
+  assign soma[22] = sp22 - sn22;
+  assign soma[23] = sp23 - sn23;
+  assign soma[24] = sp24 - sn24;
+  assign soma[25] = sp25 - sn25;
+  assign soma[26] = sp26 - sn26;
+  assign soma[27] = sp27 - sn27;
+  assign soma[28] = sp28 - sn28;
+  assign soma[29] = sp29 - sn29;
+  assign soma[30] = sp30 - sn30;
+  assign soma[31] = sp31 - sn31;
+  assign soma[32] = sp32 - sn32;
+  assign soma[33] = sp33 - sn33;
+  assign soma[34] = sp34 - sn34;
+  assign soma[35] = sp35 - sn35;
+  assign soma[36] = sp36 - sn36;
+  assign soma[37] = sp37 - sn37;
+  assign soma[38] = sp38 - sn38;
+  assign soma[39] = sp39 - sn39;
+  assign soma[40] = sp40 - sn40;
+  assign soma[41] = sp41 - sn41;
+  assign soma[42] = sp42 - sn42;
+  assign soma[43] = sp43 - sn43;
+  assign soma[44] = sp44;
+  assign soma[45] = sp45;
+  assign soma[46] = sp46;
+  assign soma[47] = sp47;
+  assign soma[48] = sp48;
+  assign soma[49] = sp49;
+  assign soma[50] = sp50;
+  assign soma[51] = sp51;
+  assign soma[52] = sp52;
+  assign soma[53] = sp53;
+  assign soma[54] = sp54;
+  assign soma[55] = sp55 - sn55;
+  assign soma[56] = sp56 - sn56;
+  assign soma[57] = sp57 - sn57;
+  assign soma[58] = sp58 - sn58;
+  assign soma[59] = sp59 - sn59;
+  assign soma[60] = sp60 - sn60;
+  assign soma[61] = sp61 - sn61;
+  assign soma[62] = sp62 - sn62;
+  assign soma[63] = sp63 - sn63;
+  assign soma[64] = sp64 - sn64;
+  assign soma[65] = sp65 - sn65;
+  assign soma[66] = sp66 - sn66;
+  assign soma[67] = sp67 - sn67;
+  assign soma[68] = sp68 - sn68;
+  assign soma[69] = sp69 - sn69;
+  assign soma[70] = sp70 - sn70;
+  assign soma[71] = sp71 - sn71;
+  assign soma[72] = sp72 - sn72;
+  assign soma[73] = sp73 - sn73;
+  assign soma[74] = sp74 - sn74;
+  assign soma[75] = sp75 - sn75;
+  assign soma[76] = sp76 - sn76;
+  assign soma[77] = sp77;
+  assign soma[78] = sp78;
+  assign soma[79] = sp79;
+  assign soma[80] = sp80;
+  assign soma[81] = sp81;
+  assign soma[82] = sp82;
+  assign soma[83] = sp83;
+  assign soma[84] = sp84;
+  assign soma[85] = sp85;
+  assign soma[86] = sp86;
+  assign soma[87] = sp87;
+  assign soma[88] = sp88 - sn88;
+  assign soma[89] = sp89 - sn89;
+  assign soma[90] = sp90 - sn90;
+  assign soma[91] = sp91 - sn91;
+  assign soma[92] = sp92 - sn92;
+  assign soma[93] = sp93 - sn93;
+  assign soma[94] = sp94 - sn94;
+  assign soma[95] = sp95 - sn95;
+  assign soma[96] = sp96 - sn96;
+  assign soma[97] = sp97 - sn97;
+  assign soma[98] = sp98 - sn98;
+  assign soma[99] = sp99 - sn99;
+  assign soma[100] = sp100 - sn100;
+  assign soma[101] = sp101 - sn101;
+  assign soma[102] = sp102 - sn102;
+  assign soma[103] = sp103 - sn103;
+  assign soma[104] = sp104 - sn104;
+  assign soma[105] = sp105 - sn105;
+  assign soma[106] = sp106 - sn106;
+  assign soma[107] = sp107 - sn107;
+  assign soma[108] = sp108 - sn108;
+  assign soma[109] = sp109 - sn109;
+  assign soma[110] = sp110 - sn110;
+  assign soma[111] = sp111 - sn111;
+  assign soma[112] = sp112 - sn112;
+  assign soma[113] = sp113 - sn113;
+  assign soma[114] = sp114 - sn114;
+  assign soma[115] = sp115 - sn115;
+  assign soma[116] = sp116 - sn116;
+  assign soma[117] = sp117 - sn117;
+  assign soma[118] = sp118 - sn118;
+  assign soma[119] = sp119 - sn119;
+  assign soma[120] = sp120 - sn120;
+endmodule
+
+module MatrixA1 #(
+    parameter int NBITS = 20,
+    parameter int CONV_INPUT_SIZE = 8,
+    parameter int CONV_KERNEL_SIZE = 6,
+    parameter int HADAMARD_SIZE = 11
+  ) (
+    input  logic [NBITS-1:0] P [HADAMARD_SIZE*HADAMARD_SIZE-1:0],
+    output logic [NBITS-1:0] soma [CONV_INPUT_SIZE*HADAMARD_SIZE-1:0]
+  );
+  timeunit 1ns;
+  timeprecision 1ps;
+  logic [NBITS-1:0] sp0, sp1, sp2, sp3, sp4, sp5, sp6, sp7, sp8, sp9, sp10, sp11, sp12, sp13, sp14, sp15, sp16, sp17, sp18, sp19, sp20, sp21, sp22, sp23, sp24, sp25, sp26, sp27, sp28, sp29, sp30, sp31, sp32, sp33, sp34, sp35, sp36, sp37, sp38, sp39, sp40, sp41, sp42, sp43, sp44, sp45, sp46, sp47, sp48, sp49, sp50, sp51, sp52, sp53, sp54, sp55, sp56, sp57, sp58, sp59, sp60, sp61, sp62, sp63, sp64, sp65;
+  logic [NBITS-1:0] sn0, sn1, sn2, sn3, sn4, sn5, sn6, sn7, sn8, sn9, sn10, sn11, sn12, sn13, sn14, sn15, sn16, sn17, sn18, sn19, sn20, sn21, sn22, sn23, sn24, sn25, sn26, sn27, sn28, sn29, sn30, sn31, sn32, sn33, sn34, sn35, sn36, sn37, sn38, sn39, sn40, sn41, sn42, sn43, sn44, sn45, sn46, sn47, sn48, sn49, sn50, sn51, sn52, sn53, sn54, sn55, sn56, sn57, sn58, sn59, sn60, sn61, sn62, sn63, sn64, sn65;
+
+  CSA_4 #(.NBITS(NBITS)) csa_p0(P[0], P[3], P[6], P[9], sp0);
+  CSA_3 #(.NBITS(NBITS)) csa_p1(P[1], P[2], P[7], sp1);
+  assign sp2 = P[7];
+  CSA_2 #(.NBITS(NBITS)) csa_p3(P[4], P[10], sp3);
+  CSA_3 #(.NBITS(NBITS)) csa_p4(P[4], P[8], P[10], sp4);
+  CSA_2 #(.NBITS(NBITS)) csa_p5(P[5], P[6], sp5);
+  CSA_4 #(.NBITS(NBITS)) csa_p6(P[11], P[14], P[17], P[20], sp6);
+  CSA_3 #(.NBITS(NBITS)) csa_p7(P[12], P[13], P[18], sp7);
+  assign sp8 = P[18];
+  CSA_2 #(.NBITS(NBITS)) csa_p9(P[15], P[21], sp9);
+  CSA_3 #(.NBITS(NBITS)) csa_p10(P[15], P[19], P[21], sp10);
+  CSA_2 #(.NBITS(NBITS)) csa_p11(P[16], P[17], sp11);
+  CSA_4 #(.NBITS(NBITS)) csa_p12(P[22], P[25], P[28], P[31], sp12);
+  CSA_3 #(.NBITS(NBITS)) csa_p13(P[23], P[24], P[29], sp13);
+  assign sp14 = P[29];
+  CSA_2 #(.NBITS(NBITS)) csa_p15(P[26], P[32], sp15);
+  CSA_3 #(.NBITS(NBITS)) csa_p16(P[26], P[30], P[32], sp16);
+  CSA_2 #(.NBITS(NBITS)) csa_p17(P[27], P[28], sp17);
+  CSA_4 #(.NBITS(NBITS)) csa_p18(P[33], P[36], P[39], P[42], sp18);
+  CSA_3 #(.NBITS(NBITS)) csa_p19(P[34], P[35], P[40], sp19);
+  assign sp20 = P[40];
+  CSA_2 #(.NBITS(NBITS)) csa_p21(P[37], P[43], sp21);
+  CSA_3 #(.NBITS(NBITS)) csa_p22(P[37], P[41], P[43], sp22);
+  CSA_2 #(.NBITS(NBITS)) csa_p23(P[38], P[39], sp23);
+  CSA_4 #(.NBITS(NBITS)) csa_p24(P[44], P[47], P[50], P[53], sp24);
+  CSA_3 #(.NBITS(NBITS)) csa_p25(P[45], P[46], P[51], sp25);
+  assign sp26 = P[51];
+  CSA_2 #(.NBITS(NBITS)) csa_p27(P[48], P[54], sp27);
+  CSA_3 #(.NBITS(NBITS)) csa_p28(P[48], P[52], P[54], sp28);
+  CSA_2 #(.NBITS(NBITS)) csa_p29(P[49], P[50], sp29);
+  CSA_4 #(.NBITS(NBITS)) csa_p30(P[55], P[58], P[61], P[64], sp30);
+  CSA_3 #(.NBITS(NBITS)) csa_p31(P[56], P[57], P[62], sp31);
+  assign sp32 = P[62];
+  CSA_2 #(.NBITS(NBITS)) csa_p33(P[59], P[65], sp33);
+  CSA_3 #(.NBITS(NBITS)) csa_p34(P[59], P[63], P[65], sp34);
+  CSA_2 #(.NBITS(NBITS)) csa_p35(P[60], P[61], sp35);
+  CSA_4 #(.NBITS(NBITS)) csa_p36(P[66], P[69], P[72], P[75], sp36);
+  CSA_3 #(.NBITS(NBITS)) csa_p37(P[67], P[68], P[73], sp37);
+  assign sp38 = P[73];
+  CSA_2 #(.NBITS(NBITS)) csa_p39(P[70], P[76], sp39);
+  CSA_3 #(.NBITS(NBITS)) csa_p40(P[70], P[74], P[76], sp40);
+  CSA_2 #(.NBITS(NBITS)) csa_p41(P[71], P[72], sp41);
+  CSA_4 #(.NBITS(NBITS)) csa_p42(P[77], P[80], P[83], P[86], sp42);
+  CSA_3 #(.NBITS(NBITS)) csa_p43(P[78], P[79], P[84], sp43);
+  assign sp44 = P[84];
+  CSA_2 #(.NBITS(NBITS)) csa_p45(P[81], P[87], sp45);
+  CSA_3 #(.NBITS(NBITS)) csa_p46(P[81], P[85], P[87], sp46);
+  CSA_2 #(.NBITS(NBITS)) csa_p47(P[82], P[83], sp47);
+  CSA_4 #(.NBITS(NBITS)) csa_p48(P[88], P[91], P[94], P[97], sp48);
+  CSA_3 #(.NBITS(NBITS)) csa_p49(P[89], P[90], P[95], sp49);
+  assign sp50 = P[95];
+  CSA_2 #(.NBITS(NBITS)) csa_p51(P[92], P[98], sp51);
+  CSA_3 #(.NBITS(NBITS)) csa_p52(P[92], P[96], P[98], sp52);
+  CSA_2 #(.NBITS(NBITS)) csa_p53(P[93], P[94], sp53);
+  CSA_4 #(.NBITS(NBITS)) csa_p54(P[99], P[102], P[105], P[108], sp54);
+  CSA_3 #(.NBITS(NBITS)) csa_p55(P[100], P[101], P[106], sp55);
+  assign sp56 = P[106];
+  CSA_2 #(.NBITS(NBITS)) csa_p57(P[103], P[109], sp57);
+  CSA_3 #(.NBITS(NBITS)) csa_p58(P[103], P[107], P[109], sp58);
+  CSA_2 #(.NBITS(NBITS)) csa_p59(P[104], P[105], sp59);
+  CSA_4 #(.NBITS(NBITS)) csa_p60(P[110], P[113], P[116], P[119], sp60);
+  CSA_3 #(.NBITS(NBITS)) csa_p61(P[111], P[112], P[117], sp61);
+  assign sp62 = P[117];
+  CSA_2 #(.NBITS(NBITS)) csa_p63(P[114], P[120], sp63);
+  CSA_3 #(.NBITS(NBITS)) csa_p64(P[114], P[118], P[120], sp64);
+  CSA_2 #(.NBITS(NBITS)) csa_p65(P[115], P[116], sp65);
+  CSA_2 #(.NBITS(NBITS)) csa_n1(P[3], P[9], sn1);
+  CSA_2 #(.NBITS(NBITS)) csa_n2(P[6], P[9], sn2);
+  assign sn3 = P[6];
+  assign sn4 = P[1];
+  CSA_2 #(.NBITS(NBITS)) csa_n5(P[8], P[10], sn5);
+  CSA_2 #(.NBITS(NBITS)) csa_n7(P[14], P[20], sn7);
+  CSA_2 #(.NBITS(NBITS)) csa_n8(P[17], P[20], sn8);
+  assign sn9 = P[17];
+  assign sn10 = P[12];
+  CSA_2 #(.NBITS(NBITS)) csa_n11(P[19], P[21], sn11);
+  CSA_2 #(.NBITS(NBITS)) csa_n13(P[25], P[31], sn13);
+  CSA_2 #(.NBITS(NBITS)) csa_n14(P[28], P[31], sn14);
+  assign sn15 = P[28];
+  assign sn16 = P[23];
+  CSA_2 #(.NBITS(NBITS)) csa_n17(P[30], P[32], sn17);
+  CSA_2 #(.NBITS(NBITS)) csa_n19(P[36], P[42], sn19);
+  CSA_2 #(.NBITS(NBITS)) csa_n20(P[39], P[42], sn20);
+  assign sn21 = P[39];
+  assign sn22 = P[34];
+  CSA_2 #(.NBITS(NBITS)) csa_n23(P[41], P[43], sn23);
+  CSA_2 #(.NBITS(NBITS)) csa_n25(P[47], P[53], sn25);
+  CSA_2 #(.NBITS(NBITS)) csa_n26(P[50], P[53], sn26);
+  assign sn27 = P[50];
+  assign sn28 = P[45];
+  CSA_2 #(.NBITS(NBITS)) csa_n29(P[52], P[54], sn29);
+  CSA_2 #(.NBITS(NBITS)) csa_n31(P[58], P[64], sn31);
+  CSA_2 #(.NBITS(NBITS)) csa_n32(P[61], P[64], sn32);
+  assign sn33 = P[61];
+  assign sn34 = P[56];
+  CSA_2 #(.NBITS(NBITS)) csa_n35(P[63], P[65], sn35);
+  CSA_2 #(.NBITS(NBITS)) csa_n37(P[69], P[75], sn37);
+  CSA_2 #(.NBITS(NBITS)) csa_n38(P[72], P[75], sn38);
+  assign sn39 = P[72];
+  assign sn40 = P[67];
+  CSA_2 #(.NBITS(NBITS)) csa_n41(P[74], P[76], sn41);
+  CSA_2 #(.NBITS(NBITS)) csa_n43(P[80], P[86], sn43);
+  CSA_2 #(.NBITS(NBITS)) csa_n44(P[83], P[86], sn44);
+  assign sn45 = P[83];
+  assign sn46 = P[78];
+  CSA_2 #(.NBITS(NBITS)) csa_n47(P[85], P[87], sn47);
+  CSA_2 #(.NBITS(NBITS)) csa_n49(P[91], P[97], sn49);
+  CSA_2 #(.NBITS(NBITS)) csa_n50(P[94], P[97], sn50);
+  assign sn51 = P[94];
+  assign sn52 = P[89];
+  CSA_2 #(.NBITS(NBITS)) csa_n53(P[96], P[98], sn53);
+  CSA_2 #(.NBITS(NBITS)) csa_n55(P[102], P[108], sn55);
+  CSA_2 #(.NBITS(NBITS)) csa_n56(P[105], P[108], sn56);
+  assign sn57 = P[105];
+  assign sn58 = P[100];
+  CSA_2 #(.NBITS(NBITS)) csa_n59(P[107], P[109], sn59);
+  CSA_2 #(.NBITS(NBITS)) csa_n61(P[113], P[119], sn61);
+  CSA_2 #(.NBITS(NBITS)) csa_n62(P[116], P[119], sn62);
+  assign sn63 = P[116];
+  assign sn64 = P[111];
+  CSA_2 #(.NBITS(NBITS)) csa_n65(P[118], P[120], sn65);
+  assign soma[0] = sp0;
+  assign soma[1] = sp1 - sn1;
+  assign soma[2] = sp2 - sn2;
+  assign soma[3] = sp3 - sn3;
+  assign soma[4] = sp4 - sn4;
+  assign soma[5] = sp5 - sn5;
+  assign soma[6] = sp6;
+  assign soma[7] = sp7 - sn7;
+  assign soma[8] = sp8 - sn8;
+  assign soma[9] = sp9 - sn9;
+  assign soma[10] = sp10 - sn10;
+  assign soma[11] = sp11 - sn11;
+  assign soma[12] = sp12;
+  assign soma[13] = sp13 - sn13;
+  assign soma[14] = sp14 - sn14;
+  assign soma[15] = sp15 - sn15;
+  assign soma[16] = sp16 - sn16;
+  assign soma[17] = sp17 - sn17;
+  assign soma[18] = sp18;
+  assign soma[19] = sp19 - sn19;
+  assign soma[20] = sp20 - sn20;
+  assign soma[21] = sp21 - sn21;
+  assign soma[22] = sp22 - sn22;
+  assign soma[23] = sp23 - sn23;
+  assign soma[24] = sp24;
+  assign soma[25] = sp25 - sn25;
+  assign soma[26] = sp26 - sn26;
+  assign soma[27] = sp27 - sn27;
+  assign soma[28] = sp28 - sn28;
+  assign soma[29] = sp29 - sn29;
+  assign soma[30] = sp30;
+  assign soma[31] = sp31 - sn31;
+  assign soma[32] = sp32 - sn32;
+  assign soma[33] = sp33 - sn33;
+  assign soma[34] = sp34 - sn34;
+  assign soma[35] = sp35 - sn35;
+  assign soma[36] = sp36;
+  assign soma[37] = sp37 - sn37;
+  assign soma[38] = sp38 - sn38;
+  assign soma[39] = sp39 - sn39;
+  assign soma[40] = sp40 - sn40;
+  assign soma[41] = sp41 - sn41;
+  assign soma[42] = sp42;
+  assign soma[43] = sp43 - sn43;
+  assign soma[44] = sp44 - sn44;
+  assign soma[45] = sp45 - sn45;
+  assign soma[46] = sp46 - sn46;
+  assign soma[47] = sp47 - sn47;
+  assign soma[48] = sp48;
+  assign soma[49] = sp49 - sn49;
+  assign soma[50] = sp50 - sn50;
+  assign soma[51] = sp51 - sn51;
+  assign soma[52] = sp52 - sn52;
+  assign soma[53] = sp53 - sn53;
+  assign soma[54] = sp54;
+  assign soma[55] = sp55 - sn55;
+  assign soma[56] = sp56 - sn56;
+  assign soma[57] = sp57 - sn57;
+  assign soma[58] = sp58 - sn58;
+  assign soma[59] = sp59 - sn59;
+  assign soma[60] = sp60;
+  assign soma[61] = sp61 - sn61;
+  assign soma[62] = sp62 - sn62;
+  assign soma[63] = sp63 - sn63;
+  assign soma[64] = sp64 - sn64;
+  assign soma[65] = sp65 - sn65;
+endmodule
+
+module MatrixA0 #(
+    parameter int NBITS = 20,
+    parameter int CONV_OUTPUT_SIZE = 6,
+    parameter int CONV_INPUT_SIZE = 8,
+    parameter int CONV_KERNEL_SIZE = 6,
+    parameter int HADAMARD_SIZE = 11
+  ) (
+    input  logic [NBITS-1:0] P [CONV_INPUT_SIZE*HADAMARD_SIZE-1:0],
+    output logic [NBITS-1:0] soma [CONV_OUTPUT_SIZE*CONV_OUTPUT_SIZE-1:0]
+  );
+  timeunit 1ns;
+  timeprecision 1ps;
+  logic [NBITS-1:0] sp0, sp1, sp2, sp3, sp4, sp5, sp6, sp7, sp8, sp9, sp10, sp11, sp12, sp13, sp14, sp15, sp16, sp17, sp18, sp19, sp20, sp21, sp22, sp23, sp24, sp25, sp26, sp27, sp28, sp29, sp30, sp31, sp32, sp33, sp34, sp35;
+  logic [NBITS-1:0] sn0, sn1, sn2, sn3, sn4, sn5, sn6, sn7, sn8, sn9, sn10, sn11, sn12, sn13, sn14, sn15, sn16, sn17, sn18, sn19, sn20, sn21, sn22, sn23, sn24, sn25, sn26, sn27, sn28, sn29, sn30, sn31, sn32, sn33, sn34, sn35;
+
+  CSA_4 #(.NBITS(NBITS)) csa_p0(P[0], P[18], P[36], P[54], sp0);
+  CSA_4 #(.NBITS(NBITS)) csa_p1(P[1], P[19], P[37], P[55], sp1);
+  CSA_4 #(.NBITS(NBITS)) csa_p2(P[2], P[20], P[38], P[56], sp2);
+  CSA_4 #(.NBITS(NBITS)) csa_p3(P[3], P[21], P[39], P[57], sp3);
+  CSA_4 #(.NBITS(NBITS)) csa_p4(P[4], P[22], P[40], P[58], sp4);
+  CSA_4 #(.NBITS(NBITS)) csa_p5(P[5], P[23], P[41], P[59], sp5);
+  CSA_3 #(.NBITS(NBITS)) csa_p6(P[6], P[12], P[42], sp6);
+  CSA_3 #(.NBITS(NBITS)) csa_p7(P[7], P[13], P[43], sp7);
+  CSA_3 #(.NBITS(NBITS)) csa_p8(P[8], P[14], P[44], sp8);
+  CSA_3 #(.NBITS(NBITS)) csa_p9(P[9], P[15], P[45], sp9);
+  CSA_3 #(.NBITS(NBITS)) csa_p10(P[10], P[16], P[46], sp10);
+  CSA_3 #(.NBITS(NBITS)) csa_p11(P[11], P[17], P[47], sp11);
+  assign sp12 = P[42];
+  assign sp13 = P[43];
+  assign sp14 = P[44];
+  assign sp15 = P[45];
+  assign sp16 = P[46];
+  assign sp17 = P[47];
+  CSA_2 #(.NBITS(NBITS)) csa_p18(P[24], P[60], sp18);
+  CSA_2 #(.NBITS(NBITS)) csa_p19(P[25], P[61], sp19);
+  CSA_2 #(.NBITS(NBITS)) csa_p20(P[26], P[62], sp20);
+  CSA_2 #(.NBITS(NBITS)) csa_p21(P[27], P[63], sp21);
+  CSA_2 #(.NBITS(NBITS)) csa_p22(P[28], P[64], sp22);
+  CSA_2 #(.NBITS(NBITS)) csa_p23(P[29], P[65], sp23);
+  CSA_3 #(.NBITS(NBITS)) csa_p24(P[24], P[48], P[60], sp24);
+  CSA_3 #(.NBITS(NBITS)) csa_p25(P[25], P[49], P[61], sp25);
+  CSA_3 #(.NBITS(NBITS)) csa_p26(P[26], P[50], P[62], sp26);
+  CSA_3 #(.NBITS(NBITS)) csa_p27(P[27], P[51], P[63], sp27);
+  CSA_3 #(.NBITS(NBITS)) csa_p28(P[28], P[52], P[64], sp28);
+  CSA_3 #(.NBITS(NBITS)) csa_p29(P[29], P[53], P[65], sp29);
+  CSA_2 #(.NBITS(NBITS)) csa_p30(P[30], P[36], sp30);
+  CSA_2 #(.NBITS(NBITS)) csa_p31(P[31], P[37], sp31);
+  CSA_2 #(.NBITS(NBITS)) csa_p32(P[32], P[38], sp32);
+  CSA_2 #(.NBITS(NBITS)) csa_p33(P[33], P[39], sp33);
+  CSA_2 #(.NBITS(NBITS)) csa_p34(P[34], P[40], sp34);
+  CSA_2 #(.NBITS(NBITS)) csa_p35(P[35], P[41], sp35);
+  CSA_2 #(.NBITS(NBITS)) csa_n6(P[18], P[54], sn6);
+  CSA_2 #(.NBITS(NBITS)) csa_n7(P[19], P[55], sn7);
+  CSA_2 #(.NBITS(NBITS)) csa_n8(P[20], P[56], sn8);
+  CSA_2 #(.NBITS(NBITS)) csa_n9(P[21], P[57], sn9);
+  CSA_2 #(.NBITS(NBITS)) csa_n10(P[22], P[58], sn10);
+  CSA_2 #(.NBITS(NBITS)) csa_n11(P[23], P[59], sn11);
+  CSA_2 #(.NBITS(NBITS)) csa_n12(P[36], P[54], sn12);
+  CSA_2 #(.NBITS(NBITS)) csa_n13(P[37], P[55], sn13);
+  CSA_2 #(.NBITS(NBITS)) csa_n14(P[38], P[56], sn14);
+  CSA_2 #(.NBITS(NBITS)) csa_n15(P[39], P[57], sn15);
+  CSA_2 #(.NBITS(NBITS)) csa_n16(P[40], P[58], sn16);
+  CSA_2 #(.NBITS(NBITS)) csa_n17(P[41], P[59], sn17);
+  assign sn18 = P[36];
+  assign sn19 = P[37];
+  assign sn20 = P[38];
+  assign sn21 = P[39];
+  assign sn22 = P[40];
+  assign sn23 = P[41];
+  assign sn24 = P[6];
+  assign sn25 = P[7];
+  assign sn26 = P[8];
+  assign sn27 = P[9];
+  assign sn28 = P[10];
+  assign sn29 = P[11];
+  CSA_2 #(.NBITS(NBITS)) csa_n30(P[48], P[60], sn30);
+  CSA_2 #(.NBITS(NBITS)) csa_n31(P[49], P[61], sn31);
+  CSA_2 #(.NBITS(NBITS)) csa_n32(P[50], P[62], sn32);
+  CSA_2 #(.NBITS(NBITS)) csa_n33(P[51], P[63], sn33);
+  CSA_2 #(.NBITS(NBITS)) csa_n34(P[52], P[64], sn34);
+  CSA_2 #(.NBITS(NBITS)) csa_n35(P[53], P[65], sn35);
+  assign soma[0] = sp0;
+  assign soma[1] = sp1;
+  assign soma[2] = sp2;
+  assign soma[3] = sp3;
+  assign soma[4] = sp4;
+  assign soma[5] = sp5;
+  assign soma[6] = sp6 - sn6;
+  assign soma[7] = sp7 - sn7;
+  assign soma[8] = sp8 - sn8;
+  assign soma[9] = sp9 - sn9;
+  assign soma[10] = sp10 - sn10;
+  assign soma[11] = sp11 - sn11;
+  assign soma[12] = sp12 - sn12;
+  assign soma[13] = sp13 - sn13;
+  assign soma[14] = sp14 - sn14;
+  assign soma[15] = sp15 - sn15;
+  assign soma[16] = sp16 - sn16;
+  assign soma[17] = sp17 - sn17;
+  assign soma[18] = sp18 - sn18;
+  assign soma[19] = sp19 - sn19;
+  assign soma[20] = sp20 - sn20;
+  assign soma[21] = sp21 - sn21;
+  assign soma[22] = sp22 - sn22;
+  assign soma[23] = sp23 - sn23;
+  assign soma[24] = sp24 - sn24;
+  assign soma[25] = sp25 - sn25;
+  assign soma[26] = sp26 - sn26;
+  assign soma[27] = sp27 - sn27;
+  assign soma[28] = sp28 - sn28;
+  assign soma[29] = sp29 - sn29;
+  assign soma[30] = sp30 - sn30;
+  assign soma[31] = sp31 - sn31;
+  assign soma[32] = sp32 - sn32;
+  assign soma[33] = sp33 - sn33;
+  assign soma[34] = sp34 - sn34;
+  assign soma[35] = sp35 - sn35;
+endmodule

@@ -1,0 +1,5 @@
+Total multiplications: 64
+Sums:
+A: 76
+C: 128
+Total: 204

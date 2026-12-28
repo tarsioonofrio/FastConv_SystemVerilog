@@ -19,6 +19,14 @@ Os RTL gerados ficam na pasta do tamanho, com o algoritmo no nome:
 | `ifn9` | 5x5 | 6x6 | 3x3 | 6 | 1 | `../conv3x3/conv-ifn9-i40-h15-t12-o9-m06-stream12-prefetch15-rowconst6-trunc-column.sv` |
 | `tcn16` | 6x6 | 6x6 | 4x4 | 6 | 576 | `../conv4x4/conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-column.sv` |
 | `wpn16` | 6x6 | 8x8 | 4x4 | 8 | 4 | `../conv4x4/conv-wpn16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-trunc-column.sv` |
+| `bsn36` | 8x8 | 11x11 | 6x6 | 11 | 16 | `../conv6x6/conv-bsn36-i112-h20-t22-o36-m11-stream22-prefetch48-rowconst11-trunc-column.sv` |
+| `trn36` | 8x8 | 11x11 | 6x6 | 11 | 1 | `../conv6x6/conv-trn36-i112-h20-t22-o36-m11-stream22-prefetch48-rowconst11-trunc-column.sv` |
+| `tcn36` | 8x8 | 8x8 | 6x6 | 8 | 129600 | `../conv6x6/conv-tcn36-i112-h17-t16-o36-m08-stream16-prefetch48-rowconst8-trunc-column.sv` |
+| `sfc36` | 8x8 | 10x10 | 6x6 | 10 | 36 | `../conv6x6/conv-sfc36-i112-h19-t20-o36-m10-stream20-prefetch48-rowconst10-trunc-column.sv` |
+| `bsn64` | 10x10 | 14x14 | 8x8 | 14 | 16 | `../conv8x8/conv-bsn64-i180-h23-t28-o64-m14-stream28-prefetch80-rowconst14-trunc-column.sv` |
+
+Os tamanhos 6x6 e 8x8 (2026-12-27) vêm do `matrices.py` do piloto de precisão; origem, geração e conferências em
+`../conv6x6/README.md` e `../conv8x8/README.md`. Até agora só passaram no lint; a simulação Verilator fica para a Paxos.
 
 ### Conv3x3 variants with a 10-word prefetch bank
 

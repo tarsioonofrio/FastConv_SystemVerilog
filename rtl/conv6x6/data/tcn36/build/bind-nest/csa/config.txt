@@ -1,0 +1,8 @@
+5 a p
+5 a n
+5 A p
+5 A n
+4 c p
+4 c n
+4 C p
+4 C n

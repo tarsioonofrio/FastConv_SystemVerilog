@@ -1,0 +1,8 @@
+1 a p
+1 a n
+1 A p
+1 A n
+0 c p
+0 c n
+0 C p
+0 C n

@@ -1,0 +1,5 @@
+Total multiplications: 121
+Sums:
+A: 46
+C: 68
+Total: 114

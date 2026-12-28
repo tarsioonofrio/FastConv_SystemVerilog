@@ -1,0 +1,5 @@
+Total multiplications: 100
+Sums:
+A: 100
+C: 80
+Total: 180
