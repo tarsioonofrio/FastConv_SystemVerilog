@@ -1,0 +1,8 @@
+rtl/csa/csa_lib.sv
+rtl/multip/multip.sv
+contrib/rtl/pack-def/pack_def.sv
+rtl/conv6x6/data/bsn36/sim/sim-042-16-16-l10c1-trunc-nbits16/pack_data.sv
+rtl/conv6x6/data/bsn36/sv/pack_param.sv
+rtl/conv6x6/data/bsn36/sv/mult_matrices.sv
+rtl/conv6x6/conv-bsn36-i112-h20-t22-o36-m11-stream22-prefetch48-rowconst11-trunc-column.sv
+rtl/mem/mem.sv

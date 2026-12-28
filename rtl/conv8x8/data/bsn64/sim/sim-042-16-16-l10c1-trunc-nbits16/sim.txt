@@ -1,0 +1,21 @@
+Feature: None
+Weights: None
+Bias enabled: False
+Image side: 42
+Quantization bits: 8
+Exact scaled weight transform: False
+Truncated weight transform: True
+Rounding: floor
+Weight transform fractional bits: 0
+Extra fractional bits: 0
+Weight transform scale: 16
+R2: 0.9911113018070158
+
+Totals
+Naive
+Convolutions: 25600
+Multiplications: 230400
+Additions: 204800
+Fast
+Convolutions: 400
+Multiplications: 78400

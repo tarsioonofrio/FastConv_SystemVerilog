@@ -33,3 +33,15 @@ Aqui só rodou `make lint-stream-column CONFIG=bsn64 STREAM_COLUMN_NUM_MULT=14` 
 cd rtl/conv8x8
 make run-stream-column CONFIG=bsn64 STREAM_COLUMN_NUM_MULT=14
 ```
+
+## Dataset de 16 bits e config ASIC (2026-12-28)
+
+`sim-042-16-16-l10c1-trunc-nbits16` (ResNet-18 layer1.0.conv1, 42×42, 16 × 16 canais, piso): erro máximo de 211 códigos,
+médio de 45,75, R² 0,99123, 0 diferenças no modelo bit a bit. Geração, limites da comparação com o 4×4 e o motivo do
+`NADDR = 17` (`testbench_stream_column_naddr.sv`): `../conv6x6/README.md`. Na raiz, na Paxos, dentro do tmux:
+
+```bash
+C=conv-bsn64-i180-h23-t28-o64-m14-stream28-prefetch80-rowconst14-trunc-column-nbits16-cin16-cout16-l10c1-s42
+F="ARCH=conv4x4 CONFIG=../../conv8x8/synthesis/$C"
+scripts/sim-config.sh conv8x8 $C && make synth $F && make gate-sim $F && make power $F
+```

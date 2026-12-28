@@ -67,7 +67,7 @@ module tb_stream_column #(
   // The mapped ASIC core keeps its default fixed address width; RTL runs use
   // the minimum width required by this workload.
 `ifdef ASIC_NADDR
-  // Core synthesized with a wider address (top-parameters NADDR), as in testbench_stream_column_frac.sv: bsn64 at
+  // Core synthesized with a wider address, as in testbench_stream_column_frac.sv: bsn64 at
   // 42x42 with 16x16 channels keeps the raw weights above 2^16, after the reserved 16*16*14*14 section.
   localparam int unsigned NADDR = `ASIC_NADDR;
 `elsif GATE_LEVEL

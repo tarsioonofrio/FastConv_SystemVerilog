@@ -54,7 +54,7 @@ Na raiz do `FastConv_SystemVerilog`, no tmux: `bash rtl/conv4x4/data/bsl16/gera.
 | `sim-007-16-16-l41c1` | 34 | 6,02 | 0,999932 | 0 diferenças |
 
 - O modelo confere o golden e as matrizes, não o SystemVerilog: a primeira simulação do RTL é a da Paxos.
-- Lint (`rtl/conv6x6/lint_config.sh`, Verilator `--lint-only` com os arquivos e parâmetros de cada config): LINTBSL.
+- Lint (`rtl/conv6x6/lint_config.sh`, Verilator `--lint-only` com os arquivos e parâmetros de cada config): 35 de 35 configs sem erros.
   O `make lint-stream-column` do conv4x4 só encontra RTL `trunc-column`, por isso os `round-column` usam esse script.
 - Configs contra as irmãs (`bsh16` e `bsn16`): os arquivos do fluxo são idênticos; `list-file.txt` e `rtl-top-file.txt`
   mudam só no nome do algoritmo. O `WORKLOAD.md` muda também na proveniência.

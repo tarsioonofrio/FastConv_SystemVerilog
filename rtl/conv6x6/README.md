@@ -95,3 +95,49 @@ make run-stream-column CONFIG=sfc36 STREAM_COLUMN_NUM_MULT=10
 
 O `Makefile` é a seção stream-column do `../conv4x4/Makefile`, com o dataset padrão
 `sim-032-3-12-normal-trunc-nbits20` e `PARAM`/`MATRICES` lidos direto de `data/<algo>/sv/`.
+
+## Datasets de 16 bits (ResNet-18 l10c1) e configs ASIC (2026-12-28)
+
+`bash rtl/conv6x6/gera_l10c1.sh` (na raiz; uma thread, sem EDA e sem C++) gera, para `bsn36`, `trn36`, `sfc36` e `bsn64`,
+o dataset `sim-042-16-16-l10c1-trunc-nbits16` (layer1.0.conv1 inteira, 42×42 com padding, 16 × 16 canais, piso), confere
+com o `valida.py` e cria as configs (`make_configs.py`). O `tcn36` fica de fora.
+
+| Algoritmo | erro máx. (códigos) | erro médio | R² vs. direta | Modelo bit a bit | maior transformada de entrada (limite 32.767) |
+| --- | ---: | ---: | ---: | --- | ---: |
+| `bsn36` | 188 | 36,08 | 0,99467 | 0 diferenças | 5.902 |
+| `trn36` | 95 | 11,97 | 0,99907 | 0 diferenças | 2.280 |
+| `sfc36` | 374 | 93,94 | 0,97124 | 0 diferenças | 13.279 |
+| `bsn64` | 211 | 45,75 | 0,99123 | 0 diferenças | 6.455 |
+
+O erro é do piso, que tem viés e soma 16 canais. **Não compare com a tabela do 4×4**, que usa os RTLs `round-column`
+(arredondamento ao mais próximo). Para comparar falta o `round-column` 6×6/8×8: no `gen_stream_column.py` e no
+`conv_stream_column_core.svtmpl`, `ROUND` no `WeightTransformRowConst` (somar metade da escala antes do deslocamento ou
+da divisão) e `MultipWideWeight` com `ROUND` no lugar de `Multip`; depois, `gera_l10c1.sh` sem `--rounding floor`.
+
+Configs em `rtl/conv6x6/synthesis/` e `rtl/conv8x8/synthesis/`, lista em `configs.txt`. Os scripts do fluxo são os do 4×4,
+sem mudança (nada neles depende do tamanho do tile). O que era fixo no 4×4:
+
+- o `Makefile` da raiz só aceita `ARCH` conv2x2, conv3x3 e conv4x4: use `ARCH=conv4x4 CONFIG=../../conv6x6/synthesis/<config>`
+  (ou `../../conv8x8/...`), que resolve para a pasta certa, ou o `run_configs.sh`, que aceita qualquer arquitetura;
+- `scripts/run_flow_list.sh` e `scripts/rtl_sim_config.sh` só leem o conv4x4: não use aqui;
+- endereço: o pacote do `bsn64` tem 80.704 palavras e passa de 2^16. A config usa `NADDR = 17` e
+  `../conv8x8/testbench_stream_column_naddr.sv`, cópia do testbench comum que respeita `ASIC_NADDR` na simulação de portas.
+
+Na Paxos, no tmux (RTL e depois síntese, portas e potência de cada config; `DRY=1` só imprime):
+
+```bash
+bash -l rtl/conv6x6/run_configs.sh rtl/conv6x6/configs.txt <logs>
+```
+
+Etapas soltas de uma config, na raiz (`F="ARCH=conv4x4 CONFIG=../../conv6x6/synthesis/<config>"`):
+
+```bash
+scripts/sim-config.sh conv6x6 <config>   # simulação RTL (Verilator)
+make synth $F                            # Genus
+make gate-sim $F                         # Xcelium com SDF
+make power $F                            # potência
+```
+
+Aqui só rodou o lint: `make lint-stream-column ... STREAM_COLUMN_DATASET=sim-042-16-16-l10c1-trunc-nbits16` e
+`lint_config.sh <arch> <config>` (os arquivos e parâmetros da config), sem erros. O `valida.py --rounding nearest`
+confere os datasets `round` do 4×4.
