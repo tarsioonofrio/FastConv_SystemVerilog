@@ -13,8 +13,11 @@ For each ``data/<algo>`` directory given:
     floor(numerator / scale) wrapped to NBITS, input transform wrapped to NBITS after each axis, product
     floor-shifted by QUANT and wrapped, inverse wrapped after each axis, sum over input channels wrapped,
     tiles at the border zero-padded) must reproduce s.txt word for word.
+    ``--rounding nearest`` (2026-12-27) checks the ``round-column`` contract with F = G = 0 instead (the 16-bit
+    ResNet-18 layer datasets ``...-trunc-frac0-extra0-round-nbits16``): transformed weights
+    floor((numerator + scale/2) / scale) and products (v*w + 2^(QUANT-1)) >> QUANT, the rest unchanged.
 
-Usage: valida.py <data-dir> [<data-dir> ...] [--dataset NAME] [--trials N]
+Usage: valida.py <data-dir> [<data-dir> ...] [--dataset NAME] [--trials N] [--rounding floor|nearest]
 """
 from __future__ import annotations
 
@@ -68,7 +71,7 @@ def wrap(x, bits):
     return x - mod if x >= sign else x
 
 
-def golden_check(path, dataset, c, q, bw, a):
+def golden_check(path, dataset, c, q, bw, a, rounding="floor"):
     sim = Path(path) / "sim" / dataset
     pack = (sim / "pack_data.sv").read_text()
     const = lambda name: int(pack.split(f"localparam int {name} = ")[1].split(";")[0])
@@ -107,9 +110,11 @@ def golden_check(path, dataset, c, q, bw, a):
     for o in range(cout):
         for i in range(cin):
             W = matmul(matmul(num, g[o, i].tolist()), T(num))
-            wt[o, i] = [[wrap(W[r][col] // scale, nbits) for col in range(R)] for r in range(R)]
+            wb = scale // 2 if rounding == "nearest" else 0
+            wt[o, i] = [[wrap((W[r][col] + wb) // scale, nbits) for col in range(R)] for r in range(R)]
     pad = np.zeros((cin, tiles * m + 2, tiles * m + 2), dtype=np.int64)
     pad[:, :side, :side] = d
+    pb = (1 << (quant - 1)) if rounding == "nearest" and quant > 0 else 0
     for tr in range(tiles):
         for tc in range(tiles):
             V = []
@@ -120,7 +125,7 @@ def golden_check(path, dataset, c, q, bw, a):
             for o in range(cout):
                 acc = [[0] * m for _ in range(m)]
                 for i in range(cin):
-                    M = [[wrap((V[i][r][col] * wt[o, i][r][col]) >> quant, nbits) for col in range(R)]
+                    M = [[wrap((V[i][r][col] * wt[o, i][r][col] + pb) >> quant, nbits) for col in range(R)]
                          for r in range(R)]
                     P = [[wrap(v, nbits) for v in row] for row in matmul(aT, M)]
                     Y = [[wrap(v, nbits) for v in row] for row in matmul(P, a)]
@@ -129,7 +134,7 @@ def golden_check(path, dataset, c, q, bw, a):
     model = model[:, :out_side, :out_side].astype(np.int64)
     bit_exact = np.array_equal(model, s)
     return {
-        "dataset": dataset, "nbits": nbits, "quant": quant, "weight_scale": scale,
+        "dataset": dataset, "rounding": rounding, "nbits": nbits, "quant": quant, "weight_scale": scale,
         "direct_equals_s_default_quant": bool(direct_ok),
         "max_abs_err_codes": int(np.abs(err).max()), "mean_abs_err_codes": float(np.abs(err).mean()),
         "r2_vs_direct": r2, "model_bit_exact": bool(bit_exact),
@@ -142,13 +147,14 @@ def main():
     ap.add_argument("dirs", nargs="+")
     ap.add_argument("--dataset", default="sim-032-3-12-normal-trunc-nbits20")
     ap.add_argument("--trials", type=int, default=200)
+    ap.add_argument("--rounding", choices=["floor", "nearest"], default="floor")
     args = ap.parse_args()
     rng = random.Random(0)
     fail = 0
     for path in args.dirs:
         c, q, bw, a = load(path)
         ok_a = exact_check(c, q, bw, a, args.trials, rng)
-        res = golden_check(path, args.dataset, c, q, bw, a)
+        res = golden_check(path, args.dataset, c, q, bw, a, args.rounding)
         ok = ok_a and res["direct_equals_s_default_quant"] and res["model_bit_exact"]
         fail += not ok
         print(f"{'OK  ' if ok else 'FAIL'} {path}: R={len(bw)} (a) exact={ok_a} ({args.trials} trials) "
