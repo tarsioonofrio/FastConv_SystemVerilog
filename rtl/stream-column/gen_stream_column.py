@@ -16,6 +16,7 @@ remaining new columns are loaded through the direct input path after prefetch.
 """
 import json
 import math
+import re
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -60,7 +61,7 @@ def join_terms(terms):
     return text
 
 
-def weight_module(c, a, b, q, hadamard):
+def weight_module(c, a, b, q, hadamard, nearest=False):
     scale0, scale1 = axis_scale(q[0]), axis_scale(q[1])
     scale = scale0 * scale1
     # coefficient of weight g[i][j] in output U[r][col]: (s0*q0[r]*b0[r][i]) * (s1*q1[col]*b1[col][j])
@@ -175,6 +176,15 @@ def weight_module(c, a, b, q, hadamard):
         for col in range(hadamard):
             lines.append(f"      truncated[{col}] = f_floor_div(sum[{col}]);")
     lines.append("")
+    if nearest and scale > 1:
+        # nearest: add half of the scale to the exact numerator before the floor division
+        first = next(i for i, l in enumerate(lines) if l.startswith("      // Arithmetic shift is the floor")
+                     or l.startswith("      // Floor division by the constant"))
+        lines[first:first] = ["      // Nearest rounding (ties up): half of WEIGHT_SCALE before the floor."]
+        for i in range(first, len(lines)):
+            lines[i] = re.sub(r"= sum\[(\d+)\] >>>", r"= (sum[\1] + TRANSFORM_WIDTH'(WEIGHT_SCALE/2)) >>>", lines[i])
+            lines[i] = re.sub(r"f_floor_div\(sum\[(\d+)\]\)",
+                              r"f_floor_div(sum[\1] + TRANSFORM_WIDTH'(WEIGHT_SCALE/2))", lines[i])
     lines.append("      // The output slice preserves the NBITS wrap contract of the datapath.")
     for col in range(hadamard):
         lines.append(f"      pout[{col}] = truncated[{col}][NBITS-1:0];")
@@ -272,6 +282,9 @@ def inverse_modules(a, hadamard, out):
 
 
 def main():
+    nearest = "--round" in sys.argv  # round-column: nearest in the weight transform and in the product
+    if nearest:
+        sys.argv.remove("--round")
     if len(sys.argv) not in (4, 5, 6):
         raise SystemExit(
             "usage: gen_stream_column.py <build.json> <algo-name> <output.sv> "
@@ -293,7 +306,7 @@ def main():
     assert num_mult >= hadamard and num_mult % hadamard == 0, (num_mult, hadamard)
     assert hadamard * hadamard % num_mult == 0, (num_mult, hadamard)
     assert 1 <= prefetch_columns <= out, (prefetch_columns, out)
-    weight_text, scale, max_abs_sum, guard = weight_module(c, a, b, q, hadamard)
+    weight_text, scale, max_abs_sum, guard = weight_module(c, a, b, q, hadamard, nearest)
     generated = weight_text + "\n\n" + inverse_modules(a, hadamard, out)
     template = (Path(__file__).parent / "conv_stream_column_core.svtmpl").read_text()
     text = (
@@ -305,6 +318,14 @@ def main():
         .replace("@PREFETCH_COLUMNS@", str(prefetch_columns))
         .replace("@@GENERATED_MODULES@@", generated)
     )
+    if nearest:
+        old_mult = ("    Multip #(.QUANT(QUANT), .NBITS(NBITS)) multip(\n"
+                    "      .feature(w_transform_feature[lane]), .weight(r_input_weight[lane]), .product(w_conv_product[lane]));")
+        new_mult = ("    MultipWideWeight #(.QUANT(QUANT), .NBITS(NBITS), .WEIGHT_NBITS(NBITS), .ROUND(1'b1)) multip(\n"
+                    "      .feature(w_transform_feature[lane]), .weight(r_input_weight[lane]), .product(w_conv_product[lane]));")
+        assert text.count(old_mult) == 1 and text.count("truncated weight transform,") == 1
+        text = text.replace("truncated weight transform,", "nearest rounding in weights and products,")
+        text = text.replace(old_mult, new_mult)
     Path(output).write_text(text)
     print(
         f"{algo}: IN={in_size} H={hadamard} OUT={out} NUM_MULT={num_mult} "
