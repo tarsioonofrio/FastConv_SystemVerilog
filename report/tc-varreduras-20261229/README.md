@@ -58,7 +58,7 @@ mesmo contrato numérico do bsn16 round-column, por isso não foi pareado. Para 
 de canais**. O Hadamard do tcn16 é 6×6 e o do bsn16 é 7×7; com uma linha por ciclo, o tcn16 gasta 6 ciclos e o
 bsn16 gasta 7. Paralelismo "igual" em linhas não é igual em multiplicadores (6 contra 7).
 
-Nos 19 pontos que têm `sim/xrun.log` versionado (portas, Xcelium), o `cycles_to_end` é idêntico ao do Verilator.
+Nos 17 pontos que têm `sim/xrun.log` versionado (portas, Xcelium), o `cycles_to_end` é idêntico ao do Verilator.
 
 ## Simulação (Verilator 5.048, RTL)
 
