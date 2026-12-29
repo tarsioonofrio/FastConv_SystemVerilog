@@ -207,16 +207,16 @@ def negative_controls(configs, work):
     return rows
 
 
-def write_tables(stem, rows, header_lines):
+def write_tables(stem, rows, header_lines, outdir=HERE):
     keys = list(dict.fromkeys(k for r in rows for k in r))
-    with open(HERE / f"{stem}.csv", "w", newline="") as f:
+    with open(outdir / f"{stem}.csv", "w", newline="") as f:
         w = csv.DictWriter(f, keys, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     cell = lambda v: str(v).replace("|", "\\|").replace("\n", " ")
     md = header_lines + ["", "| " + " | ".join(keys) + " |", "|" + " --- |" * len(keys)]
     md += ["| " + " | ".join(cell(r.get(k, "")) for k in keys) + " |" for r in rows]
-    (HERE / f"{stem}.md").write_text("\n".join(md) + "\n")
+    (outdir / f"{stem}.md").write_text("\n".join(md) + "\n")
 
 
 def main():
