@@ -1,0 +1,5 @@
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-nbits20-cin16-cout16-l10c1
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-nbits20-cin16-cout16-l10c1-s42
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-nbits20-cin16-cout16-l21c1-s22
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-nbits20-cin16-cout16-l31c1-s12
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-nbits20-cin16-cout16-l41c1-s7
