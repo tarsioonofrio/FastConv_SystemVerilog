@@ -43,7 +43,7 @@ Ela só passa se as duas verificações passarem:
 
 **Ordem do `s.txt`:** ele está em (canal, **coluna, linha**), enquanto o `const_feat_out` e a memória do
 testbench estão em (canal, linha, coluna). Ou seja, o `s.txt` é a transposta, por canal. A relação foi conferida
-em 20 datasets (todos os de 16 bits do `tcn4` e os do `bsl16`, `bsn36`, `trn36`, `sfc36` e `bsn64`). A primeira
+em 20 datasets (9 do `tcn4`, 7 do `bsl16` e um de cada de `bsn36`, `trn36`, `sfc36` e `bsn64`). A primeira
 versão da comparação supunha (linha, coluna) e acusou diferença; o erro era da comparação, não do RTL.
 
 ## Controles negativos
