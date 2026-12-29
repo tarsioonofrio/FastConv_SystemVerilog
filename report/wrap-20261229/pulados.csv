@@ -1,0 +1,7 @@
+nucleo,dataset,faltam
+conv4x4/bsn16,sim-032-16-16-l10c1-tapwise-b8-e2-nbits16,d.txt g.txt s.txt
+conv4x4/bsn16,sim-032-3-12-normal-tapwise-b8-e2-nbits16,d.txt g.txt s.txt
+conv4x4/tcn16,sim-032-16-16-l10c1-tapwise-b8-e2-nbits16,d.txt g.txt s.txt
+conv4x4/tcn16,sim-032-3-12-normal-tapwise-b8-e2-nbits16,d.txt g.txt s.txt
+conv4x4/wpn16,sim-032-16-16-l10c1-tapwise-b8-e2-nbits16,d.txt g.txt s.txt
+conv4x4/wpn16,sim-032-3-12-normal-tapwise-b8-e2-nbits16,d.txt g.txt s.txt
