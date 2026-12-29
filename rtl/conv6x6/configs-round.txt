@@ -1,0 +1,4 @@
+conv6x6 conv-bsn36-i112-h20-t22-o36-m11-stream22-prefetch48-rowconst11-round-column-nbits16-cin16-cout16-l10c1-s42
+conv6x6 conv-trn36-i112-h20-t22-o36-m11-stream22-prefetch48-rowconst11-round-column-nbits16-cin16-cout16-l10c1-s42
+conv6x6 conv-sfc36-i112-h19-t20-o36-m10-stream20-prefetch48-rowconst10-round-column-nbits16-cin16-cout16-l10c1-s42
+conv8x8 conv-bsn64-i180-h23-t28-o64-m14-stream28-prefetch80-rowconst14-round-column-nbits16-cin16-cout16-l10c1-s42

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,12 +28,16 @@ GENERIC = ["logical/run.sh", "logical/logical_synthesis.tcl", "power/run.sh", "p
            "scripts/mmmc_tsmc_28_bv.tcl", "scripts/power.tcl"]
 CORES = [("conv6x6", "bsn36", 11), ("conv6x6", "trn36", 11), ("conv6x6", "sfc36", 10), ("conv8x8", "bsn64", 14)]
 SIDE, CIN, COUT, LAYER, NBITS = 42, 16, 16, "l10c1", 16
-DATASET = f"sim-{SIDE:03d}-{CIN}-{COUT}-{LAYER}-trunc-nbits{NBITS}"
+ROUND = "--round" in sys.argv  # round-column cores and their nearest-rounding datasets
+KIND = "round-column" if ROUND else "trunc-column"
+ROUNDING = "nearest rounding" if ROUND else "floor rounding"
+DATASET = (f"sim-{SIDE:03d}-{CIN}-{COUT}-{LAYER}-trunc-"
+           + ("frac0-extra0-round-" if ROUND else "") + f"nbits{NBITS}")
 
 
 def main():
     for size, alg, m in CORES:
-        (rtl,) = (ROOT / "rtl" / size).glob(f"conv-{alg}-*-m{m:02d}-*-trunc-column.sv")
+        (rtl,) = (ROOT / "rtl" / size).glob(f"conv-{alg}-*-m{m:02d}-*-{KIND}.sv")
         h = int(re.search(r"HADAMARD_SIZE\s*=\s*(\d+)", rtl.read_text()).group(1))
         assert h == m, (alg, h, m)
         data = f"rtl/{size}/data/{alg}/sim/{DATASET}/pack_data.sv"
@@ -66,7 +71,7 @@ def main():
         (dst / "top-parameters.txt").write_text("\n".join(pars) + "\n")
         (dst / "WORKLOAD.md").write_text(
             f"# ASIC workload: ResNet-18 {LAYER} at full size ({SIDE}×{SIDE} with padding, output {SIDE - 2}×{SIDE - 2}), "
-            f"Cin={CIN}, Cout={COUT}, NBITS={NBITS}, floor rounding (trunc-column)\n\n"
+            f"Cin={CIN}, Cout={COUT}, NBITS={NBITS}, {ROUNDING} ({KIND})\n\n"
             f"Source RTL: `rtl/{size}/{rtl.name}`.\n\n"
             f"Workload package: `{data}` (`rtl/conv6x6/gen_real_workload_local.py --data-dir rtl/{size}/data/{alg} "
             f"--rounding floor --nbits {NBITS} --side 0`: the hub's gen_real_workload.workload, channel crop {CIN} × {COUT} of "
