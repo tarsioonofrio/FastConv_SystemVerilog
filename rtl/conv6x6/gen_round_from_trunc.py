@@ -29,8 +29,10 @@ spec.loader.exec_module(grw)
 
 
 def main(data_dir, dataset):
+    """``dataset``: a name under <data_dir>/sim, or the path of a dataset of another algorithm (same inputs)."""
     repo = Repo(pathlib.Path(data_dir).resolve())
-    src = repo.dir_sim / dataset
+    src = pathlib.Path(dataset).resolve() if "/" in dataset else repo.dir_sim / dataset
+    dataset = src.name
     pack = (src / "pack_data.sv").read_text()
     const = lambda k: int(re.search(rf"localparam int {k} = (\d+);", pack).group(1))
     nbits, cin, cout, side = (const(k) for k in ("NBITS", "N_CHANNEL_IN", "N_CHANNEL_OUT", "FEAT_INPUT_SIZE"))
@@ -40,7 +42,7 @@ def main(data_dir, dataset):
     quant = read_quant_if_exists(repo)
     scale = 2 ** quant["bits"]
     suffix = dataset.removeprefix("sim-").replace(f"-trunc-nbits{nbits}", f"-trunc-frac0-extra0-round-nbits{nbits}")
-    assert suffix != dataset.removeprefix("sim-"), dataset
+    assert suffix.endswith(f"-trunc-frac0-extra0-round-nbits{nbits}"), dataset
     payload = SimulationPayload(
         repo=repo, dim=dim, a_len=a_len, b_len=b_len, c_len=c_len,
         feature=d / scale, feature_quant=d, feature_info=None, image_side=side,
