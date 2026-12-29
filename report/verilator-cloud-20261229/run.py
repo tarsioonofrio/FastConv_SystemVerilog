@@ -10,8 +10,8 @@ sintese (mesma receita de scripts/sim-config.sh). Uma configuracao so passa se: 
 output_dump.sv e igual, palavra a palavra, ao s.txt do mesmo dataset, com pelo menos uma palavra comparada.
 
 --negative roda os controles negativos (referencias alteradas devem falhar) em vez das configuracoes.
-Grava results.csv / results.md (ou negative.csv / negative.md) ao lado deste arquivo. Com --only, grava com o
-sufixo -partial para nao sobrescrever a tabela completa.
+Usa o `verilator` do PATH e grava results-<versao>.csv / .md (ou negative-<versao>.csv / .md) ao lado deste
+arquivo. Com --only, acrescenta o sufixo -partial para nao sobrescrever a tabela completa.
 """
 from __future__ import annotations
 
@@ -230,7 +230,7 @@ def main():
     commit = git("log", "-1", "--format=%H", "--", "rtl", "contrib", "scripts")
     dirty = " (com mudancas locais)" if git("status", "--porcelain", "--", "rtl", "contrib", "scripts") else ""
     header = [f"Verilator: {version}", f"Ultimo commit em rtl/, contrib/, scripts/: {commit}{dirty}"]
-    suffix = "-partial" if args.only else ""
+    suffix = "-" + version.split()[1] + ("-partial" if args.only else "")
     if args.negative:
         rows = negative_controls(configs, args.work)
         write_tables("negative" + suffix, rows, ["# Controles negativos (gerado por run.py)", ""] + header)
