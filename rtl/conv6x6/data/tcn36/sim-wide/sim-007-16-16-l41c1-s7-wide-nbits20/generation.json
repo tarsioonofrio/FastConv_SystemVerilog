@@ -1,0 +1,15 @@
+{
+  "generator": "report/larguras-20261229/gen_wide.py (sem fast_convolution)",
+  "inputs": "rtl/conv4x4/data/tcn16/sim/sim-007-16-16-l41c1-trunc-frac6-extra0-round-nbits20",
+  "nbits": 20,
+  "widths": {
+    "V": 22,
+    "M": 20,
+    "ACC": 42
+  },
+  "rounding": "floor",
+  "weight_frac_bits": 0,
+  "channel_in": 16,
+  "channel_out": 16,
+  "image_side": 7
+}
