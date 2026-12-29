@@ -1,0 +1,23 @@
+# Controles negativos (gerado por run2.py)
+
+Verilator: Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+Ultimo commit em rtl/, contrib/, scripts/: 0956eb3cb086b4e99b0e1b435c75fc4a6b648773
+Os dois controles detectados em 15 de 15 configuracoes
+
+| config | baseline | s_txt_alterado | pack_data_alterado |
+| --- | --- | --- | --- |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-cin16-cout16-l10c1 | PASSOU | detectado (1 de 14400: ch=15 row=29 col=29 got=-842 expected=-841) | detectado: ERROR COLUMN WRITE GOLDEN: time=29611000 ch=0 row=0 col=0 got=-1005 expected=-1004 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-cin16-cout16-l10c1-s42 | PASSOU | detectado (1 de 25600: ch=15 row=39 col=39 got=-117 expected=-116) | detectado: ERROR COLUMN WRITE GOLDEN: time=45931000 ch=0 row=0 col=0 got=-765 expected=-764 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-cin16-cout16-l21c1-s22 | PASSOU | detectado (1 de 6400: ch=15 row=19 col=19 got=-645 expected=-644) | detectado: ERROR COLUMN WRITE GOLDEN: time=11881000 ch=0 row=0 col=0 got=-305 expected=-304 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-cin16-cout16-l31c1-s12 | PASSOU | detectado (1 de 1600: ch=15 row=9 col=9 got=-817 expected=-816) | detectado: ERROR COLUMN WRITE GOLDEN: time=4561000 ch=0 row=0 col=0 got=1095 expected=1096 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-cin16-cout16-l41c1-s7 | PASSOU | detectado (1 de 400: ch=15 row=4 col=4 got=520 expected=521) | detectado: ERROR COLUMN WRITE GOLDEN: time=2251000 ch=0 row=0 col=0 got=275 expected=276 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult16-cin16-cout16-l10c1 | PASSOU | detectado (1 de 14400: ch=15 row=29 col=29 got=-842 expected=-841) | detectado: ERROR COLUMN WRITE GOLDEN: time=21923000 ch=0 row=0 col=0 got=-1005 expected=-1004 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult16-cin16-cout16-l10c1-s42 | PASSOU | detectado (1 de 25600: ch=15 row=39 col=39 got=-117 expected=-116) | detectado: ERROR COLUMN WRITE GOLDEN: time=33923000 ch=0 row=0 col=0 got=-765 expected=-764 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult16-cin16-cout16-l21c1-s22 | PASSOU | detectado (1 de 6400: ch=15 row=19 col=19 got=-645 expected=-644) | detectado: ERROR COLUMN WRITE GOLDEN: time=8873000 ch=0 row=0 col=0 got=-305 expected=-304 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult16-cin16-cout16-l31c1-s12 | PASSOU | detectado (1 de 1600: ch=15 row=9 col=9 got=-817 expected=-816) | detectado: ERROR COLUMN WRITE GOLDEN: time=3473000 ch=0 row=0 col=0 got=1095 expected=1096 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult16-cin16-cout16-l41c1-s7 | PASSOU | detectado (1 de 400: ch=15 row=4 col=4 got=520 expected=521) | detectado: ERROR COLUMN WRITE GOLDEN: time=1763000 ch=0 row=0 col=0 got=275 expected=276 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult32-cin16-cout16-l10c1 | PASSOU | detectado (1 de 14400: ch=15 row=29 col=29 got=-842 expected=-841) | detectado: ERROR COLUMN WRITE GOLDEN: time=18079000 ch=0 row=0 col=0 got=-1005 expected=-1004 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult32-cin16-cout16-l10c1-s42 | PASSOU | detectado (1 de 25600: ch=15 row=39 col=39 got=-117 expected=-116) | detectado: ERROR COLUMN WRITE GOLDEN: time=27919000 ch=0 row=0 col=0 got=-765 expected=-764 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult32-cin16-cout16-l21c1-s22 | PASSOU | detectado (1 de 6400: ch=15 row=19 col=19 got=-645 expected=-644) | detectado: ERROR COLUMN WRITE GOLDEN: time=7369000 ch=0 row=0 col=0 got=-305 expected=-304 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult32-cin16-cout16-l31c1-s12 | PASSOU | detectado (1 de 1600: ch=15 row=9 col=9 got=-817 expected=-816) | detectado: ERROR COLUMN WRITE GOLDEN: time=2929000 ch=0 row=0 col=0 got=1095 expected=1096 |
+| conv-tsl16-i60-h17-t16-o16-m08-stream16-prefetch24-rowconst8-round-column-frac0-extra0-nbits16-mult32-cin16-cout16-l41c1-s7 | PASSOU | detectado (1 de 400: ch=15 row=4 col=4 got=520 expected=521) | detectado: ERROR COLUMN WRITE GOLDEN: time=1519000 ch=0 row=0 col=0 got=275 expected=276 |
