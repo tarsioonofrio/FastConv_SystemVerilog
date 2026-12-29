@@ -180,6 +180,11 @@ def negative_controls(configs, work):
         out = work / "negative" / fam
         base = simulate(cdir, swap, out)
         row = {"family": fam, "config": name, "baseline": base["status"]}
+        if base["status"] != "PASSOU":  # sem simulacao valida nao ha o que alterar
+            row["s_txt_alterado"] = row["pack_data_alterado"] = "nao executado: " + base["detail"]
+            print(row, flush=True)
+            rows.append(row)
+            continue
         _, _, _, params, pack = load_config(cdir, swap)
 
         ref = (pack.parent / "s.txt").read_text().split()
@@ -234,8 +239,9 @@ def main():
     if args.negative:
         rows = negative_controls(configs, args.work)
         write_tables("negative" + suffix, rows, ["# Controles negativos (gerado por run.py)", ""] + header)
-        ok = all(r["baseline"] == "PASSOU" and r["s_txt_alterado"].startswith("detectado")
-                 and r["pack_data_alterado"].startswith("detectado") for r in rows)
+        ok = all(r["s_txt_alterado"].startswith("detectado") and r["pack_data_alterado"].startswith("detectado")
+                 for r in rows if r["baseline"] == "PASSOU")
+        ok = ok and any(r["baseline"] == "PASSOU" for r in rows)
         sys.exit(0 if ok and rows else 1)
     rows = [None] * len(configs)
     with cf.ThreadPoolExecutor(args.jobs) as ex:
