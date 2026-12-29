@@ -112,3 +112,7 @@ poucos minutos em 4 CPUs.
   foram geradas no repositório.
 - Os controles negativos são por família, não por configuração.
 - FPGA e Verilator 5.052.
+
+## Rodada 2
+
+Round-column 6x6/8x8, `tsl16` e vetores dirigidos: [`rodada2/README.md`](rodada2/README.md).
