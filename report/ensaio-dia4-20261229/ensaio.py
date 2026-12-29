@@ -59,7 +59,7 @@ if tool == "xrun":
     missing = [a for a in args if a.startswith("/") and not a.startswith("/pdk/") and not os.path.isfile(a)]
     if missing:
         sys.exit(f"STUB xrun: missing {missing}")
-    if fail.get("xrun-mismatch") == config.name:  # like xrun: testbench $fatal, exit status 0
+    if fail.get("xrun-mismatch") == config.name:  # assumed worst case: testbench $fatal but exit status 0
         log = "xmsim: *F,STUB: gate-level output golden mismatch count: 3\n"
     else:
         log = f"STUB stream-column simulation passed: cycles={30000 + seed % 1000}\n"
@@ -172,12 +172,14 @@ def main(work):
     code, rows, bad, ran = launch("run4", False)
     check("run4: nothing rerun", not ran and code == 0)
 
-    inside = [p for p in clone.glob("rtl/*/synthesis/*/*/*") if p.name.startswith(("results", "power_eval", "xrun"))]
-    check("fictitious reports only linked from the clone", inside and all(p.is_symlink() for p in inside))
-    for name in ("tabela-run1.csv", "tabela-run3.csv"):
-        head_line, *body = (work / name).read_text().splitlines()
-        (HERE / name.replace("tabela", "tabela-FICTICIA")).write_text("\n".join([head_line, *body]) + "\n")
-    shutil.copy(logs / "manifest.csv", HERE / "manifest.csv")
+    names = ("logical/results", "power/power_evaluation.txt", "sim/xrun.log")
+    inside = [clone / "rtl" / r["arch"] / "synthesis" / r["config"] / n for r in rows for n in names]
+    check("fictitious reports only linked from the 58 configurations", all(p.is_symlink() for p in inside))
+    check("no tracked file of the clone changed",
+          subprocess.run(["git", "diff", "--quiet", "HEAD"], cwd=clone).returncode == 0)
+    for src, dst in (("tabela-run1.csv", "tabela-FICTICIA-run1.csv"), ("tabela-run3.csv", "tabela-FICTICIA-run3.csv"),
+                     ("logs/manifest.csv", "manifest.csv")):
+        (HERE / dst).write_text((work / src).read_text().replace(str(work), "<work>"))
     print("failed checks:", len(failures))
     return 1 if failures else 0
 
