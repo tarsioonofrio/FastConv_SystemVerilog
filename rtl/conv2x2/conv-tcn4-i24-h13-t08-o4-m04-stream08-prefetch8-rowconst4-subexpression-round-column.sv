@@ -16,7 +16,8 @@
 // Only step 3 uses multipliers. The other three are adders and shifts.
 //
 // ```mermaid
-// flowchart LR
+// %%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+// flowchart TB
 //   IM[("input RAM")] --> FB["feature tile 4x4"] --> T["transform D"] --> H["MACs: G times D"]
 //   IM --> W["raw kernel 3x3"] --> WT["transform G, one row at a time"] --> H
 //   H --> INV["inverse transform, row by row"] --> ACC["add the other input channels"]
@@ -200,6 +201,7 @@ module Conv
   // The work is four nested loops:
   //
   // ```mermaid
+  // %%{init: {"flowchart": {"curve": "stepAfter"}}}%%
   // flowchart TB
   //   A["for each output channel"] --> B["for each input channel"]
   //   B --> C["for each window line: 15"]
@@ -260,7 +262,8 @@ module Conv
   // Two pipeline registers cut the path in three stages: transformed features, multipliers, inverse.
   //
   // ```mermaid
-  // flowchart LR
+  // %%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+  // flowchart TB
   //   T["w_conv_transform: D"] --> R1["r_transform_feature_reg"] --> M["multipliers"]
   //   G["r_input_weight"] --> M
   //   M --> R2["r_hadamard_product_reg"] --> I["InverseRow and accumulate"] --> O["r_output_write"]
@@ -466,21 +469,22 @@ module Conv
   // ### Input FSM
   //
   // ```mermaid
-  // stateDiagram-v2
-  //   [*] --> WAIT_INPUT
-  //   WAIT_INPUT --> ADDRESS_INPUT: p_start
-  //   ADDRESS_INPUT --> WAIT_INPUT: job complete
-  //   ADDRESS_INPUT --> READ_IN: next channel pair
-  //   READ_IN --> CONV_INPUT: last beat
-  //   CONV_INPUT --> TRANSFER: convolution idle
+  // %%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+  // flowchart TB
+  //   start((" ")) --> WAIT_INPUT
+  //   WAIT_INPUT -->|"p_start"| ADDRESS_INPUT
+  //   ADDRESS_INPUT -->|"job complete"| WAIT_INPUT
+  //   ADDRESS_INPUT -->|"next channel pair"| READ_IN
+  //   READ_IN -->|"last beat"| CONV_INPUT
+  //   CONV_INPUT -->|"convolution idle"| TRANSFER
   //   TRANSFER --> HOLD_WRITE
-  //   HOLD_WRITE --> READ_WEIGHTS: kernel not loaded
-  //   READ_WEIGHTS --> HOLD_WRITE: third beat
-  //   HOLD_WRITE --> CONV_INPUT: prefetch commit
-  //   HOLD_WRITE --> READ_IN: no prefetch
-  //   HOLD_WRITE --> NEXT_ROW_INPUT: end of line
-  //   NEXT_ROW_INPUT --> READ_IN: next line
-  //   NEXT_ROW_INPUT --> ADDRESS_INPUT: channel done
+  //   HOLD_WRITE -->|"kernel not loaded"| READ_WEIGHTS
+  //   READ_WEIGHTS -->|"third beat"| HOLD_WRITE
+  //   HOLD_WRITE -->|"prefetch commit"| CONV_INPUT
+  //   HOLD_WRITE -->|"no prefetch"| READ_IN
+  //   HOLD_WRITE -->|"end of line"| NEXT_ROW_INPUT
+  //   NEXT_ROW_INPUT -->|"next line"| READ_IN
+  //   NEXT_ROW_INPUT -->|"channel done"| ADDRESS_INPUT
   // ```
   //
   // `CONV_INPUT` hands the tile to the convolution. `TRANSFER` moves the counters to the next window.
@@ -660,7 +664,8 @@ module Conv
   // Three sources can write the bank, in this order of precedence:
   //
   // ```mermaid
-  // flowchart LR
+  // %%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+  // flowchart TB
   //   A["direct load: one beat from the RAM"] --> N["w_input_feat_next"]
   //   B["stream shift: beats 2,3 to beats 0,1"] --> N
   //   C["prefetch commit: shift plus 2 new beats"] --> N
@@ -808,11 +813,12 @@ module Conv
   // ## Convolution
   //
   // ```mermaid
-  // stateDiagram-v2
-  //   [*] --> WAIT_CONV
-  //   WAIT_CONV --> TRANSFORM: tile ready and output not writing
-  //   TRANSFORM --> HADAMARD: kernel loaded
-  //   HADAMARD --> INVERSE: all rows multiplied
+  // %%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+  // flowchart TB
+  //   start((" ")) --> WAIT_CONV
+  //   WAIT_CONV -->|"tile ready and output not writing"| TRANSFORM
+  //   TRANSFORM -->|"kernel loaded"| HADAMARD
+  //   HADAMARD -->|"all rows multiplied"| INVERSE
   //   INVERSE --> WAIT_CONV
   // ```
   //
@@ -1046,21 +1052,22 @@ module Conv
   // added and written back, so no on-chip buffer holds a whole output map.
   //
   // ```mermaid
-  // stateDiagram-v2
-  //   [*] --> WAIT_OUTPUT
-  //   WAIT_OUTPUT --> RESET_OUTPUT: job starts
-  //   RESET_OUTPUT --> WRITE_OUTPUT: conv end, first input channel
-  //   RESET_OUTPUT --> READ_OUTPUT: conv end, other channels
-  //   READ_OUTPUT --> WRITE_OUTPUT: conv end and last read beat
-  //   WRITE_OUTPUT --> READ_OUTPUT: next window, accumulating
-  //   WRITE_OUTPUT --> RESET_OUTPUT: next window, first channel
-  //   WRITE_OUTPUT --> NEXT_ROW_OUTPUT: end of line
-  //   WRITE_OUTPUT --> WAIT_OUTPUT: job complete
-  //   NEXT_ROW_OUTPUT --> ADDRESS_OUTPUT: last line
-  //   NEXT_ROW_OUTPUT --> RESET_OUTPUT: first channel
-  //   NEXT_ROW_OUTPUT --> READ_OUTPUT: other channels
-  //   ADDRESS_OUTPUT --> RESET_OUTPUT: first channel
-  //   ADDRESS_OUTPUT --> READ_OUTPUT: other channels
+  // %%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+  // flowchart TB
+  //   start((" ")) --> WAIT_OUTPUT
+  //   WAIT_OUTPUT -->|"job starts"| RESET_OUTPUT
+  //   RESET_OUTPUT -->|"conv end, first input channel"| WRITE_OUTPUT
+  //   RESET_OUTPUT -->|"conv end, other channels"| READ_OUTPUT
+  //   READ_OUTPUT -->|"conv end and last read beat"| WRITE_OUTPUT
+  //   WRITE_OUTPUT -->|"next window, accumulating"| READ_OUTPUT
+  //   WRITE_OUTPUT -->|"next window, first channel"| RESET_OUTPUT
+  //   WRITE_OUTPUT -->|"end of line"| NEXT_ROW_OUTPUT
+  //   WRITE_OUTPUT -->|"job complete"| WAIT_OUTPUT
+  //   NEXT_ROW_OUTPUT -->|"last line"| ADDRESS_OUTPUT
+  //   NEXT_ROW_OUTPUT -->|"first channel"| RESET_OUTPUT
+  //   NEXT_ROW_OUTPUT -->|"other channels"| READ_OUTPUT
+  //   ADDRESS_OUTPUT -->|"first channel"| RESET_OUTPUT
+  //   ADDRESS_OUTPUT -->|"other channels"| READ_OUTPUT
   // ```
   //
   // `RESET_OUTPUT` clears the read buffer. `ADDRESS_OUTPUT` moves to the next channel. The output
@@ -1321,7 +1328,8 @@ endmodule
 // shares the common part:
 //
 // ```mermaid
-// flowchart LR
+// %%{init: {"flowchart": {"curve": "stepAfter"}}}%%
+// flowchart TB
 //   g["kernel 3x3"] -->|"pass 1: row r of B"| t["t: 3 values"] -->|"pass 2: all of B"| s["row r of G: 4 values"]
 // ```
 //
