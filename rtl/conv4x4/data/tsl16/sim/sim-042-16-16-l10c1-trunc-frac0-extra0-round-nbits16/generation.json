@@ -1,0 +1,21 @@
+{
+  "generator": {
+    "method": "report/verilator-cloud-20261229/rodada2/gen_golden.py (d.txt/g.txt de sim-042-16-16-l10c1-trunc-frac0-extra0-round-nbits16 de trn16; modelo bit a bit do valida.py, sem fast-conv)"
+  },
+  "workload": {
+    "channel_in": 16,
+    "channel_out": 16,
+    "extra_frac_bits": 0,
+    "image_side": 42,
+    "kernel_size": 3,
+    "nbits": 16,
+    "quant_bits": 8,
+    "rounding": "nearest",
+    "truncated_weight_transform": true,
+    "weight_transform_frac_bits": 0,
+    "weight_transform_scale": 1,
+    "layer": "layer1.0.conv1",
+    "image": 0,
+    "scaling": "max to the sim-032-3-12-normal range"
+  }
+}
