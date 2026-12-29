@@ -46,3 +46,19 @@ for r in rows:
     nodes = dict(V=bits(V), W=bits(W), M=bits(M), Y=bits(Y), S=bits(S))
     ruins = [k for k, v in nodes.items() if v > nb]
     print("| %s | %d | %d | %d | %d | %d | %d | %s |" % (nome, nb, nodes["V"], nodes["W"], nodes["M"], nodes["Y"], nodes["S"], ", ".join(ruins) or "-"))
+
+# Segunda tabela: maior |d| (com |g| = maximo observado) que ainda cabe em cada no; "-" = nenhum |d| >= 1 cabe.
+print()
+print("Maior |d| (codigos) que cabe em cada no, com |g| = maximo observado e %d canais; minimo entre os nos = dominio de entrada que garante ausencia de wrap." % CIN)
+print("| nucleo | NBITS | d max observado | V | produto | inversa | soma | limite geral | cabe? |")
+print("|---|---|---|---|---|---|---|---|---|")
+for r in rows:
+    nome, nb, gin, gW, gA, lim_d, dmax, gmax, _ = r
+    lim = 2 ** (nb - 1)
+    W = gW * gmax
+    lv = lim / gin
+    lm = lim * 2 ** QUANT / (gin * W) if W else float("inf")
+    ly = lm * 2 ** 0 / 1 if False else lim * 2 ** QUANT / (gin * W * gA) if W else float("inf")
+    ls = ly / CIN
+    geral = min(lv, lm, ly, ls)
+    print("| %s | %d | %d | %d | %d | %d | %d | %d | %s |" % (nome, nb, dmax, lv, lm, ly, ls, geral, "sim" if dmax <= geral else "NAO"))
