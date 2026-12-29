@@ -19,6 +19,7 @@ import argparse
 import concurrent.futures as cf
 import csv
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -110,7 +111,7 @@ def simulate(cdir, swap, out, pack_override=None):
     """Compila e roda uma configuracao. Devolve um dict com status e evidencias."""
     files, tbs, defs, params, pack = load_config(cdir, swap)
     res = {"status": "ERRO", "compared": 0, "diffs": "", "cycles": "", "warnings": "", "detail": "",
-           "reference": str((pack.parent / "s.txt").relative_to(ROOT))}
+           "reference": os.path.relpath(pack.parent / "s.txt", ROOT)}
     bad = check_params(params, defs, pack.read_text())
     if bad:
         res["detail"] = "config inconsistente: " + bad
