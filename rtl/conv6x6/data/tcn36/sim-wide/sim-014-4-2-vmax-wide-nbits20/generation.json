@@ -1,0 +1,15 @@
+{
+  "generator": "report/larguras-20261229/gen_wide.py (sem fast_convolution)",
+  "inputs": "d.txt/g.txt deste diretorio",
+  "nbits": 20,
+  "widths": {
+    "V": 22,
+    "M": 20,
+    "ACC": 42
+  },
+  "rounding": "floor",
+  "weight_frac_bits": 0,
+  "channel_in": 4,
+  "channel_out": 2,
+  "image_side": 14
+}

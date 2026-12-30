@@ -1,0 +1,16 @@
+identidade exata (A, B, C, Q) conferida para tcn16 e tcn36
+tcn16 carga eb3127eb (16x16, lado 7): estouros=0 erro_max=286.988 limite=2973.5 max_ref=4008 r2=0.9983 s.txt=igual
+tcn36 carga eb3127eb (16x16, lado 7): estouros=0 erro_max=1638660.316 limite=4015510.8 max_ref=4008 r2=-85742.9396 s.txt=igual
+tcn16 carga 3ff9bc7a (16x16, lado 12): estouros=0 erro_max=337.547 limite=3047.3 max_ref=2696 r2=0.9954 s.txt=igual
+tcn36 carga 3ff9bc7a (16x16, lado 12): estouros=0 erro_max=2394100.738 limite=4966786.7 max_ref=2696 r2=-216330.6011 s.txt=igual
+tcn16 carga 838069f5 (16x16, lado 22): estouros=0 erro_max=531.984 limite=3113.5 max_ref=3548 r2=0.9943 s.txt=igual
+tcn36 carga 838069f5 (16x16, lado 22): estouros=0 erro_max=2355734.352 limite=7371647.1 max_ref=3548 r2=-143977.0672 s.txt=igual
+tcn16 carga 1512d907 (16x16, lado 32): estouros=0 erro_max=401.871 limite=2996.5 max_ref=4721 r2=0.9980 s.txt=igual
+tcn36 carga 1512d907 (16x16, lado 32): estouros=0 erro_max=1634049.895 limite=3635508.2 max_ref=4721 r2=-49933.8174 s.txt=igual
+tcn16 carga 8cdf6644 (3x12, lado 32): estouros=0 erro_max=199.824 limite=713.5 max_ref=5715 r2=0.9997 s.txt=igual
+tcn36 carga 8cdf6644 (3x12, lado 32): estouros=0 erro_max=3189712.762 limite=4569606.5 max_ref=5715 r2=-67381.8647 s.txt=igual
+tcn16 carga 46e2f1ce (16x16, lado 42): estouros=0 erro_max=395.039 limite=2993.6 max_ref=4222 r2=0.9962 s.txt=igual
+tcn36 carga 46e2f1ce (16x16, lado 42): estouros=0 erro_max=1923397.992 limite=4048637.4 max_ref=4222 r2=-51641.4775 s.txt=igual
+tcn16 carga 6cf3bd0a (4x2, lado 10): estouros=0 erro_max=94.000 limite=1163.2 max_ref=43154 r2=1.0000 s.txt=igual
+tcn36 carga b1f7ad3c (4x2, lado 14): estouros=0 erro_max=4307012.734 limite=13002343.0 max_ref=55484 r2=-533.9676 s.txt=igual
+datasets de wrap=114 linhas=230 linhas_com_estouro={'tcn16': 0, 'tcn36': 0} limite_violado=0 s_txt_diferente=0 datasets_wide_comparados=14/14

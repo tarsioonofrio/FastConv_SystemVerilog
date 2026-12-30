@@ -1,0 +1,12 @@
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-wide-nbits16-cin16-cout16-l10c1
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-wide-nbits16-cin16-cout16-l10c1-s42
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-wide-nbits16-cin16-cout16-l21c1-s22
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-wide-nbits16-cin16-cout16-l31c1-s12
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-wide-nbits16-cin16-cout16-l41c1-s7
+conv4x4 conv-tcn16-i60-h15-t12-o16-m06-stream12-prefetch24-rowconst6-trunc-frac6-round-column-wide-nbits16-cin3-cout12-normal
+conv6x6 conv-tcn36-i112-h17-t16-o36-m08-stream16-prefetch48-rowconst8-trunc-column-wide-nbits20-cin16-cout16-l10c1
+conv6x6 conv-tcn36-i112-h17-t16-o36-m08-stream16-prefetch48-rowconst8-trunc-column-wide-nbits20-cin16-cout16-l10c1-s42
+conv6x6 conv-tcn36-i112-h17-t16-o36-m08-stream16-prefetch48-rowconst8-trunc-column-wide-nbits20-cin16-cout16-l21c1-s22
+conv6x6 conv-tcn36-i112-h17-t16-o36-m08-stream16-prefetch48-rowconst8-trunc-column-wide-nbits20-cin16-cout16-l31c1-s12
+conv6x6 conv-tcn36-i112-h17-t16-o36-m08-stream16-prefetch48-rowconst8-trunc-column-wide-nbits20-cin16-cout16-l41c1-s7
+conv6x6 conv-tcn36-i112-h17-t16-o36-m08-stream16-prefetch48-rowconst8-trunc-column-wide-nbits20-cin3-cout12-normal
