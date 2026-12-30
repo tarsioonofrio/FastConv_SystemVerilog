@@ -1,0 +1,18 @@
+{
+  "generator": "report/tcn36-aritmetica-20261229/gen_frac.py (sem fast_convolution)",
+  "inputs": "rtl/conv4x4/data/tcn16/sim/sim-012-16-16-l31c1-trunc-frac6-extra0-round-nbits20",
+  "nbits": 20,
+  "core": {
+    "V_NBITS": 22,
+    "M_NBITS": 26,
+    "ACC_NBITS": 42,
+    "WEIGHT_NBITS": 19,
+    "INV_NBITS": 39,
+    "WEIGHT_FRAC_BITS": 12,
+    "PRODUCT_FRAC_BITS": 6
+  },
+  "rounding": "nearest",
+  "channel_in": 16,
+  "channel_out": 16,
+  "image_side": 12
+}
