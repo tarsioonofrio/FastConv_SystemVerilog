@@ -8,6 +8,8 @@ e comparada palavra a palavra com o s.txt). Grupos:
   wide      o -frac com as larguras do -wide (W/M/INV/ACC = 20/20/42/42): deve FALHAR
   1-bit     em cin3-cout12 e no vetor de V maximo, um no de cada vez com 1 bit a menos que o medido por
             check_frac.py (check.csv): deve FALHAR
+  parcial   em cin3-cout12 e no vetor de V maximo, INV_NBITS um bit abaixo do medido no valor PARCIAL (inv_eixo1),
+            ainda suficiente para o final: a inversa e modular (so somas e produtos por constante), deve PASSAR
 
 Usa o `verilator` do PATH; grava results.csv e results.md. Uso: run.py [--work DIR] [--jobs N]
 """
@@ -24,20 +26,29 @@ import make_configs as mk
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 lr = mk.module("lr", ROOT / "report/larguras-20261229/run.py")
-NODES = {"V_NBITS": ("V",), "WEIGHT_NBITS": ("W",), "M_NBITS": ("produto",), "INV_NBITS": ("inv", "inv_eixo1"),
+NODES = {"V_NBITS": ("V",), "WEIGHT_NBITS": ("W",), "M_NBITS": ("produto",), "INV_NBITS": ("inv",),
          "ACC_NBITS": ("soma",)}
 WIDE = dict(WEIGHT_NBITS=20, M_NBITS=20, INV_NBITS=42, ACC_NBITS=42)
 
 
-def measured(dataset):
-    """Bits medidos por check_frac.py na carga do dataset sim-frac."""
+def check_row(dataset):
+    """Linha de check.csv da carga do dataset sim-frac."""
     import check_frac
     import json
     meta = json.loads((dataset / "generation.json").read_text())
     src = dataset if meta["inputs"].startswith("d.txt") else ROOT / meta["inputs"]
     h = check_frac.digest(src)[:8]
-    row = next(r for r in csv.DictReader((HERE / "check.csv").open()) if r["carga"] == h)
+    return next(r for r in csv.DictReader((HERE / "check.csv").open()) if r["carga"] == h)
+
+
+def measured(dataset):
+    """Bits medidos no valor que precisa caber, por parametro."""
+    row = check_row(dataset)
     return {p: max(int(row[f"bits_{n}"].split("/")[0]) for n in ns) for p, ns in NODES.items()}
+
+
+def measured_partial(dataset):
+    return int(check_row(dataset)["bits_inv_eixo1"].split("/")[0])
 
 
 def build_jobs(work):
@@ -62,6 +73,9 @@ def build_jobs(work):
             for param, bits in measured(data).items():
                 jobs.append(("1-bit", "tcn36", load, f"{param}={bits - 1}",
                              lr.write_config(cfg / f"{load}-{param}", mk.config_files(data, {param: bits - 1}))))
+            partial = measured_partial(data) - 1
+            jobs.append(("parcial", "tcn36", load, f"INV_NBITS={partial}",
+                         lr.write_config(cfg / f"{load}-partial", mk.config_files(data, {"INV_NBITS": partial}))))
     return jobs
 
 
@@ -79,12 +93,12 @@ def main():
     lr.vc.write_tables("results", rows, ["# Resultados (gerado por run.py)", "", version], HERE)
 
     by = lambda g: [r for r in rows if r["grupo"] == g]
-    bad = [r for r in by("frac") if r["status"] != "PASSOU"]
+    bad = [r for r in by("frac") + by("parcial") if r["status"] != "PASSOU"]
     frac = {r["carga"]: r["ciclos_job"] for r in by("frac")}
     cyc = [r for r in by("original") if not r["ciclos_job"] or r["ciclos_job"] != frac[r["carga"]]]
     neg = [r for r in by("wide") + by("1-bit")
            if r["status"] != "FALHOU" or r["palavras_erradas"].startswith("0/") or not r["palavras_erradas"]]
-    print(f"frac com problema: {len(bad)}; ciclos diferentes: {len(cyc)}; controles nao detectados: {len(neg)} "
+    print(f"frac+parcial com problema: {len(bad)}; ciclos diferentes: {len(cyc)}; controles nao detectados: {len(neg)} "
           f"de {len(by('wide')) + len(by('1-bit'))}")
     return 1 if bad or cyc or neg else 0
 
